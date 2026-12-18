@@ -475,7 +475,7 @@ function vHome(){
 }
 function vLessons(){
  app.innerHTML=`<div class="top"><h1>📚 Lessons</h1><div class="pill">🔥 ${streak()}</div></div><div id="ll"></div>
- <div class="note">Open any lesson, any time. A lesson gets ✅ when its words, sentences and grammar are mastered (3 right answers each). Sounds don't hold you back.</div>`;
+ <div class="note">Open any lesson, any time. Practice a lesson and its unfinished words keep cycling in the same session until they are mastered (3 right answers each) — you can finish a lesson in one sitting. Quit any time, everything is saved. Sounds don't hold you back.</div>`;
  const ll=$('#ll');let lvl=null,card=null;
  CONTENT.forEach((c,ci)=>{
   if(c.level!==lvl){lvl=c.level;card=document.createElement('div');card.className='card';card.innerHTML=`<h2>${esc(lvl)}</h2>`;ll.appendChild(card)}
@@ -558,7 +558,15 @@ function buildQueue(mode,ci){
  const mast=notLast(shuf(pool.filter(isMastered)));
  const due=mode==='lesson'?[]:notLast(dueItems());
  let pick=[];const add=(arr,n)=>{for(const x of arr){if(pick.length>=N||n<=0)break;if(!pick.includes(x)&&!(isSound(x)&&pick.some(isSound))){pick.push(x);n--}}};
- if(mode==='lesson'){add(weak,N);add(prog,N);add(fresh,N);add(mast,N)}
+ if(mode==='lesson'){
+   const unfin=[...weak,...prog,...fresh];
+   if(unfin.length){
+     const snd=unfin.filter(isSound),main=unfin.filter(i=>!isSound(i));
+     const cycles=Math.max(1,Math.min(3,Math.floor(72/Math.max(1,main.length))));
+     pick=[];for(let cyc=0;cyc<cycles;cyc++)pick.push(...shuf(main));
+     pick=shuf(pick.concat(snd.slice(0,1)));
+   } else {add(mast,10)}
+ }
  else if(mode==='review')add(dueItems(),N);
  else{add(weak,3);add(due,4);add(fresh,2);add(prog,2);add(prog,N);add(fresh,N);add(mast,N)}
  pick=shuf(pick);
@@ -614,7 +622,7 @@ function render2(){
  const dly=G.mode==='daily';
  const {it,f}=G.q[G.i];
  const tag=isWeak(it)?'<span class="tag weak">WEAK</span>':!isSeen(it)?'<span class="tag new">NEW</span>':isMastered(it)?'<span class="tag done">CHECK-UP</span>':'<span class="tag review">REVIEW</span>';
- app.innerHTML=`<div class="hud"><button class="chip" id="quit" style="font-size:16px;padding:2px 10px">✕</button><span>⭐ ${G.score}</span><span>🔥 ${G.streak}</span><span>${dly?`⏱ <b id="dt">${mmss(Math.max(0,D_ALL-G.sec))}</b>`:`${G.i+1}/${G.q.length}`}</span><button class="chip" id="skip" style="font-size:15px;padding:2px 10px">Skip ⏭</button></div>
+ app.innerHTML=`<div class="hud"><button class="chip" id="quit" style="font-size:16px;padding:2px 10px">✕</button><span>⭐ ${G.score}</span><span>🔥 ${G.streak}</span><span>${dly?`⏱ <b id="dt">${mmss(Math.max(0,D_ALL-G.sec))}</b>`:`${G.i+1}/${G.q.length}`}</span>${G.mode==='lesson'?`<span>✔ ${lessonStats(G.ci).m}/${lessonStats(G.ci).n}</span>`:''}<button class="chip" id="skip" style="font-size:15px;padding:2px 10px">Skip ⏭</button></div>
  <div class="bar"><i id="db" style="width:${dly?G.sec/D_ALL*100:G.i/G.q.length*100}%"></i></div>
  ${dly?`<div class="small center" style="font-weight:800;margin-top:6px">${G.ph?'📘 Part 2 of 3: your lesson':'🧠 Part 1 of 3: old words'}</div>`:''}
  <div class="card center" id="qc"><div>${tag} <span class="small">Class ${esc(it.cls)}</span></div><div id="q"></div><div class="fb" id="fb"></div></div>`;
