@@ -498,9 +498,9 @@ function vLesson(ci){
  <button class="btn ghost" id="bBack">← All lessons</button>`;
  let slow=false;$('#slow').onclick=e=>{slow=!slow;e.target.textContent='🐢 Slow: '+(slow?'on':'off');e.target.setAttribute('aria-pressed',slow)};
  c.words.forEach(([fr,en])=>{const d=document.createElement('div');const it=BYID['w:'+fr];
-  d.innerHTML=`🔊 <b>${esc(fr)}</b> — ${esc(en)} ${isMastered(it)?'✅':isWeak(it)?'❗':''}`;d.style.cursor='pointer';d.onclick=()=>say(fr,slow);$('#wl').appendChild(d)});
+  d.innerHTML=`🔊 <b>${esc(fr)}</b> — ${esc(en)} ${isMastered(it)?'✅':isWeak(it)?'❗':''} <span class="small">(${(S.items[it.id]||{}).c||0}/3)</span>`;d.style.cursor='pointer';d.onclick=()=>say(fr,slow);$('#wl').appendChild(d)});
  c.sents.forEach(([fr,en])=>{const d=document.createElement('div');d.className='small';d.style.cursor='pointer';d.style.padding='4px 0';
-  d.innerHTML=`🔊 <b>${esc(fr)}</b><br>${esc(en)}`;d.onclick=()=>say(fr,slow);$('#sl').appendChild(d)});
+  const sit=BYID['s:'+fr];d.innerHTML=`🔊 <b>${esc(fr)}</b> ${sit?(isMastered(sit)?'✅':isWeak(sit)?'❗':'')+' <span class="small">('+((S.items[sit.id]||{}).c||0)+'/3)</span>':''}<br>${esc(en)}`;d.onclick=()=>say(fr,slow);$('#sl').appendChild(d)});
  $('#bP').onclick=()=>{S.cur=ci;S.curAt=Date.now();save();startGame('lesson',ci)};
  const bm=$('#bMaster');if(bm)bm.onclick=()=>{if(confirm('Mark this whole lesson as mastered? (اعتبر الدرس ده متقن وخلصان)')){masterLesson(ci);render('lessons')}};
  $('#bBack').onclick=()=>render('lessons');
@@ -546,7 +546,8 @@ function chooseFormat(it,used){
  const fresh=opts.filter(o=>!used.includes(o));return shuf(fresh.length?fresh:opts)[0];
 }
 function buildQueue(mode,ci){
- const N=10;
+ const pool0=(mode==='lesson'?ITEMS.filter(i=>i.ci===ci):unlockedItems()).filter(canAsk);
+ const N=mode==='lesson'?Math.min(24,Math.max(10,pool0.filter(i=>!isMastered(i)).length)):10;
  const pool=(mode==='lesson'?ITEMS.filter(i=>i.ci===ci):unlockedItems()).filter(canAsk);
  const last=new Set(S.lastIds||[]);
  const notLast=a=>a.filter(i=>!last.has(i.id)).concat(a.filter(i=>last.has(i.id)));
@@ -557,7 +558,7 @@ function buildQueue(mode,ci){
  const mast=notLast(shuf(pool.filter(isMastered)));
  const due=mode==='lesson'?[]:notLast(dueItems());
  let pick=[];const add=(arr,n)=>{for(const x of arr){if(pick.length>=N||n<=0)break;if(!pick.includes(x)&&!(isSound(x)&&pick.some(isSound))){pick.push(x);n--}}};
- if(mode==='lesson'){add(weak,3);add(fresh,4);add(prog,N);add(fresh,N);add(mast,N)}
+ if(mode==='lesson'){add(weak,N);add(prog,N);add(fresh,N);add(mast,N)}
  else if(mode==='review')add(dueItems(),N);
  else{add(weak,3);add(due,4);add(fresh,2);add(prog,2);add(prog,N);add(fresh,N);add(mast,N)}
  pick=shuf(pick);
@@ -676,14 +677,14 @@ function shadowBtn(t){
 function mark(it,f,kind,msg,typed){
  if(G.locked)return;G.locked=true;
  const r=rec(it.id),t=today(),now=Date.now();const wasM=isMastered(it);
- if(kind==='ok'){r.c=(r.c||0)+1;if(!r.d.includes(t))r.d.push(t);const cat=FMT[f];if(!r.f.includes(cat))r.f.push(cat);r.lc=now;
+ if(kind==='ok'||kind==='half'){r.c=(r.c||0)+1;if(!r.d.includes(t))r.d.push(t);const cat=FMT[f];if(!r.f.includes(cat))r.f.push(cat);r.lc=now;
   G.streak++;G.max=Math.max(G.max,G.streak);G.right++;const bonus=G.streak>=3?5*Math.min(G.streak-2,4):0;G.score+=10+bonus;
   if(!wasM&&isMastered(it))G.newly.push(it);
-  msg='✅ Bravo ! '+msg+(bonus?`<div class="combo">🔥 Combo x${G.streak}! +${bonus}</div>`:'')}
- else{logErr(it,typed,f);r.w=(r.w||0)+1;r.lw=now;G.streak=0;G.wrong.push(it);if(kind==='half')G.score+=5;
-  msg=(kind==='half'?'🟠 Almost! ':'❌ ')+msg;if(kind==='no')msg+=arHint(it)}
- plan(r,kind==='ok',isSound(it));
- G.log.push({id:it.id,f,ok:kind==='ok',half:kind==='half',typed:typed||null});
+  msg=(kind==='half'?'🟠 Almost — accent only, that counts as right! ':'✅ Bravo ! ')+msg+(bonus?`<div class="combo">🔥 Combo x${G.streak}! +${bonus}</div>`:'')}
+ else{logErr(it,typed,f);r.w=(r.w||0)+1;r.lw=now;G.streak=0;G.wrong.push(it);
+  msg='❌ '+msg;msg+=arHint(it)}
+ plan(r,kind!=='no',isSound(it));
+ G.log.push({id:it.id,f,ok:kind!=='no',half:kind==='half',typed:typed||null});
  if(!S.play.includes(t))S.play.push(t);
  if(G.log.length%2===0)save();else touch();
  const fb=$('#fb');fb.className='fb '+(kind==='ok'?'ok':kind==='half'?'half':'no');fb.innerHTML=msg;
