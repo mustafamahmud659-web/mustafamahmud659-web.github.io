@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Red Pen: band 5 and English traps for Arabic speakers (prototype 2)</title>
+<style>
+:root{--desk:#1d4a45;--desk2:#163b37;--paper:#fffdf5;--rule:#cfe0ea;--ink:#1b1b1f;--red:#c21f2d;--ok:#17683a;--gold:#f3c14b;--soft:#f1ecdc}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--desk);background-image:linear-gradient(160deg,var(--desk),var(--desk2));background-attachment:fixed;color:var(--ink);font:18px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;margin-bottom:14px}
+.top .grow{flex:1}
+.tog{background:transparent;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:8px 14px;font-size:16px;min-height:44px}
+.paper{background:var(--paper);border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.35);padding:26px 26px 28px 64px;position:relative}
+.paper:before{content:"";position:absolute;left:44px;top:0;bottom:0;width:2px;background:#eda3a8}
+h1{font:700 46px/1.05 Georgia,"Times New Roman",serif;margin:0 0 8px}
+h1 span{color:var(--red);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+h2{font:700 28px/1.2 Georgia,serif;margin:0 0 8px}
+p{margin:0 0 12px}
+.ar{direction:rtl;text-align:right;font-family:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,Arial,sans-serif;font-size:20px;line-height:1.8}
+.noar .ar{display:none}
+.pages{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
+.pg{background:#fff;border:2px solid #1b1b1f;border-radius:10px;padding:12px 14px;text-align:left;min-height:104px}
+.pg:hover{background:#fff6d8}
+.pg b{display:block;font-size:20px}
+.pg small{display:block;font-size:16px;color:#3b3b42}
+.pg .got{color:var(--ok);font-weight:700}
+.go{background:var(--red);color:#fff;border:0;border-radius:10px;padding:14px 24px;font-weight:700;font-size:20px;min-height:52px}
+.go:hover{background:#a01622}
+.go[disabled]{background:#75757c;cursor:default}
+.ghost{background:#fff;border:2px solid #1b1b1f;border-radius:10px;padding:12px 18px;min-height:52px}
+.fine{font-size:15px;color:#4a4a52;margin-top:18px}
+.hud{display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:#fff;margin-bottom:10px;font-weight:600}
+.drops{display:flex;gap:4px}
+.drop{width:20px;height:26px;transition:opacity .3s,transform .3s}
+.drop.off{opacity:.25;transform:scale(.8)}
+.bar{flex:1;min-width:120px;height:14px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.tag{display:inline-block;background:var(--soft);border-radius:6px;padding:4px 10px;font-size:16px;font-weight:600;margin:0 6px 10px 0}
+.tag.again{background:#fbe0b0}
+.task{font-size:19px;font-weight:600}
+.sent{font:400 30px/1.75 Georgia,"Times New Roman",serif;margin:10px 0 18px;background-image:linear-gradient(transparent calc(100% - 2px),var(--rule) 0);background-size:100% 1.75em}
+.gap{display:inline-block;min-width:92px;border-bottom:3px solid var(--ink);text-align:center;line-height:1.2}
+.tok{font:inherit;background:transparent;border:0;border-radius:6px;padding:0 1px;margin:0;line-height:1.4;min-height:44px}
+button.tok:hover{background:#fff0b8}
+.bad{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px}
+.fix{color:var(--red);font-weight:700;font-style:italic}
+.pop{animation:pop .35s}
+@keyframes pop{from{transform:scale(1.5) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.opt{background:#fff;border:2px solid #1b1b1f;border-radius:10px;padding:12px 16px;font-size:22px;min-height:58px;text-align:left}
+.opt:hover:not([disabled]){background:#fff6d8}
+.opt[disabled]{color:var(--ink);cursor:default}
+.opt.yes{border-color:var(--ok);background:#dff3e4;font-weight:700}
+.opt.no{border-color:var(--red);background:#fde3e3}
+.key{display:inline-block;min-width:26px;color:#5a5a62;font-size:17px}
+.line{min-height:70px;border:2px dashed #75757c;border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:24px Georgia,serif}
+.tile{background:#fff;border:2px solid #1b1b1f;border-radius:8px;padding:8px 14px;font:24px Georgia,serif;min-height:48px}
+.tile[disabled]{opacity:.25}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;min-height:52px}
+.type{font:28px Georgia,serif;border:2px solid #1b1b1f;border-radius:10px;padding:8px 14px;width:min(340px,100%);background:#fff;margin:0 10px 10px 0}
+.fb{border-top:3px solid var(--ink);margin-top:20px;padding-top:14px}
+.fb.good{border-color:var(--ok)}.fb.miss{border-color:var(--red)}
+.fb h3{margin:0 0 6px;font-size:23px}
+.good h3{color:var(--ok)}.miss h3{color:var(--red)}
+.full{font:22px/1.5 Georgia,serif}
+.stamp{display:inline-block;border:5px solid var(--red);color:var(--red);border-radius:10px;padding:6px 18px;font:700 32px/1.2 Georgia,serif;transform:rotate(-5deg);margin:4px 0 18px}
+.stamp.ok{border-color:var(--ok);color:var(--ok)}
+.clean{list-style:none;margin:12px 0 18px;padding:0}
+.clean li{font:21px/1.5 Georgia,serif;border-bottom:2px solid var(--rule);padding:7px 0}
+.cur{background:var(--ink)!important;color:#fff}.tabs{margin:0 0 18px}.h{margin-top:28px}.in{display:inline!important;font-size:17px}.noar .in{display:none!important}
+.mt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.mt div{border:2px solid #75757c;border-radius:10px;padding:8px 10px;text-align:center;color:#4a4a52;background:#fff}.mt .now{background:var(--gold);border-color:var(--ink);color:var(--ink)}.mt b{display:block;font-size:19px}.mt .ar{display:block;text-align:center;font-size:17px;line-height:1.5}.noar .mt .ar{display:none}
+.sk{margin-bottom:12px}.sk div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:10px;align-items:center;padding:4px 0}.sk i{height:14px;border-radius:8px;background:#e2dcc8;overflow:hidden}.sk u{display:block;height:100%;background:var(--ok)}.sk b{text-align:right}
+.plan{padding-left:22px;margin:0 0 20px;font-size:20px}.plan li{margin-bottom:12px}.plan .ar{display:block}.noar .plan .ar{display:none}.txt{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 16px;font:22px/1.55 Georgia,serif;margin-bottom:12px}.say{margin:0 0 12px}.task+.ar{margin-top:-8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:600px){.top{gap:6px}.tog{font-size:14px;padding:8px 9px}.paper{padding:20px 16px 22px 34px}.paper:before{left:20px}h1{font-size:36px}.sent{font-size:24px}.pages{grid-template-columns:1fr}.pg{min-height:0}.opt{font-size:19px;padding:10px}.opts{gap:9px}.tile,.line{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+/* ===== CONTENT =====
+ cat: page. type: spot (tap the wrong word, then fix it) | pick | type | build
+ {} = the gap. NONE = no word goes there. ans[0] is the answer shown; other entries are also accepted.
+ en = short reason. ar = the same reason in Arabic. */
+const NONE="(no word here)", CUT="(take it out)";
+/* ===== BAND 5 MODE: content =====
+ Same item types as below, plus: txt = a short text to read, say = words the device reads aloud,
+ tf = True / False / Not given (never shuffled), num = spaces and dashes do not count. */
+const LESSONS={
+ L1:{k:"L",n:"Numbers and names",a:"أرقام وأسماء",plan:[["Look at the gap before you listen. Is it a name, a number or a day?","انظر إلى الفراغ قبل أن تسمع: هل هو اسم أم رقم أم يوم؟"],["Write what you hear. If the speaker says sorry, the second answer is the right one.","اكتب ما تسمعه. إذا صحح المتكلم كلامه، فالإجابة الثانية هي الصحيحة."],["Never leave a gap empty.","لا تترك أي فراغ بدون إجابة."]]},
+ S1:{k:"W",n:"Spelling 1",a:"إملاء 1",plan:[["In Listening, a word with wrong spelling gets no mark.","في الاستماع، الكلمة المكتوبة بإملاء خاطئ لا تأخذ درجة."],["Learn a few common words very well.","احفظ عددا قليلا من الكلمات الشائعة حفظا جيدا."]]},
+ R1:{k:"R",n:"Find the fact",a:"ابحث عن المعلومة",plan:[["Read the question first.","اقرأ السؤال أولا."],["Find the same word or number in the text. Read that line slowly.","ابحث عن نفس الكلمة أو الرقم في النص، ثم اقرأ هذا السطر ببطء."],["You do not need to understand every word.","لا تحتاج إلى فهم كل كلمة."]]},
+ G1:{k:"W",n:"One correct sentence",a:"جملة واحدة صحيحة",plan:[["Every sentence needs a person or thing, and a verb.","كل جملة تحتاج إلى فاعل وفعل."],["Short and correct is better than long and wrong.","الجملة القصيرة الصحيحة أفضل من الطويلة الخاطئة."]]},
+ L2:{k:"L",n:"One word answers",a:"إجابة من كلمة واحدة",plan:[["Read how many words you can write. ONE WORD means one word only.","اقرأ عدد الكلمات المسموح به. ONE WORD تعني كلمة واحدة فقط."],["Listen for the s at the end: pencil or pencils?","انتبه إلى حرف s في آخر الكلمة: مفرد أم جمع؟"]]},
+ R2:{k:"R",n:"True, false, not given",a:"صح أو خطأ أو غير مذكور",plan:[["True: the text says the same thing.","True: النص يقول نفس الشيء."],["False: the text says something different.","False: النص يقول شيئا مخالفا."],["Not given: the text does not tell you.","Not given: النص لا يذكر هذه المعلومة."]]},
+ S2:{k:"W",n:"Spelling 2",a:"إملاء 2",plan:[["Be careful with p and b. Arabic has no p.","انتبه إلى الفرق بين p و b، لأن العربية ليس فيها صوت p."],["Say the word, then write it, then look at it again.","انطق الكلمة، ثم اكتبها، ثم راجعها."]]},
+ G2:{k:"W",n:"Join two ideas",a:"اربط بين فكرتين",plan:[["Use and, but, so, because. Four words are enough to start.","استخدم and و but و so و because. أربع كلمات تكفي للبداية."],["Start with a big letter. End with a full stop.","ابدأ بحرف كبير وانته بنقطة."]]},
+ W2:{k:"T",n:"Writing Task 2: the essay",a:"المقال",plan:[["Do not skip Task 2. It counts twice as much as Task 1. Write 250 words or more in about 40 minutes.","لا تترك Task 2، فوزنها ضعف Task 1. اكتب 250 كلمة أو أكثر في حوالي 40 دقيقة."],["Paragraph 1: my opinion.","الفقرة 1: رأيي."],["Paragraph 2: one reason and one example.","الفقرة 2: سبب ومثال."],["Paragraph 3: another reason and an example.","الفقرة 3: سبب آخر ومثال."],["Paragraph 4: my opinion again, in one or two sentences.","الفقرة 4: رأيي مرة أخرى في جملة أو جملتين."]]},
+ W1A:{k:"T",test:"A",n:"Writing Task 1: the chart",a:"الرسم البياني",plan:[["Write 150 words or more in about 20 minutes.","اكتب 150 كلمة أو أكثر في حوالي 20 دقيقة."],["1. Say what the chart shows.","1. اكتب ماذا يوضح الرسم."],["2. Say the biggest or most important thing.","2. اكتب أهم شيء في الرسم."],["3. Give the numbers and compare them.","3. اذكر الأرقام وقارن بينها."],["Do not write your opinion.","لا تكتب رأيك."]]},
+ W1G:{k:"T",test:"G",n:"Writing Task 1: the letter",a:"الرسالة",plan:[["Write 150 words or more in about 20 minutes.","اكتب 150 كلمة أو أكثر في حوالي 20 دقيقة."],["1. Dear ... 2. Why I am writing.","1. ابدأ بكلمة Dear. 2. اكتب سبب الرسالة."],["3. Write about all three points in the question.","3. اكتب عن النقاط الثلاث الموجودة في السؤال."],["4. End the letter and write a name.","4. اختم الرسالة واكتب اسما."]]},
+ P1:{k:"P",n:"Short speaking answers",a:"إجابات قصيرة في المحادثة",plan:[["Answer, then say because, then stop or give one example.","أجب، ثم قل because مع السبب، ثم توقف أو اذكر مثالا واحدا."],["Slow is fine. Keep going.","لا بأس بالكلام ببطء. المهم أن تكمل."],["You can ask the examiner to say the question again.","يمكنك أن تطلب من الممتحن إعادة السؤال."]],after:["Now say it: \"I like my city because ...\" Finish the sentence aloud two times.","والآن قلها بصوت عال مرتين وأكمل الجملة: I like my city because"]}};
+const SKILLS={L:["Listening","الاستماع"],R:["Reading","القراءة"],T:["Writing","الكتابة"],P:["Speaking","المحادثة"],W:["Words and sentences","الكلمات والجمل"]};
+const TFN=["True","False","Not given"];
+const OMAR="Omar works in a small hotel near the sea. He starts at six in the morning and finishes at two. On Friday he does not work.",
+ LIB="The city library has two floors. Books for children are on the ground floor. The computers are upstairs. You can use a computer for one hour.",
+ BEE="Bees make honey, but they do another job too. They carry yellow powder from flower to flower. Without this, many fruit trees give no fruit.",
+ SHOP="Sara has a small shop. She sells bread and cakes. The shop opens at seven every day.",
+ CHART="Books read in one year. Class A: 40. Class B: 25. Class C: 10.",
+ ESSAY="Task 2 question: Some people think young children should not have phones. Do you agree?";
+const ITEMS5=[
+{id:"L1a",cat:"L1",type:"type",num:1,say:"My phone number is, 5, 5, 0, 2, 9, 1, 4, 7.",s:"Phone number: {}",ans:["55029147"],hint:"8 numbers / 8 أرقام",en:"Write each number when you hear it. Do not wait for the end.",ar:"اكتب كل رقم فور سماعه ولا تنتظر حتى النهاية."},
+{id:"L1b",cat:"L1",type:"type",say:"My family name is Hadi. That is, H, A, D, I.",s:"Family name: {}",ans:["Hadi"],hint:"4 letters / 4 حروف",en:"The speaker spells the name for you. Learn the names of the English letters.",ar:"المتكلم يتهجى الاسم لك. احفظ أسماء الحروف الإنجليزية."},
+{id:"L1c",cat:"L1",type:"pick",say:"The class starts at half past nine.",s:"The class starts at {}.",ans:["9:30"],o:["8:30","9:00","10:30"],en:"Half past nine is 30 minutes after nine.",ar:"half past nine تعني التاسعة والنصف."},
+{id:"L1d",cat:"L1",type:"pick",say:"The trip is on Tuesday. It is not on Thursday.",s:"Day of the trip: {}",ans:["Tuesday"],o:["Thursday","Saturday","Sunday"],en:"You hear two days, but the speaker says not on Thursday.",ar:"تسمع يومين، لكن المتكلم يقول إن الرحلة ليست يوم الخميس."},
+{id:"L1e",cat:"L1",type:"pick",say:"The ticket costs fifteen dinars for one student.",s:"Price of a ticket: {} dinars",ans:["15"],o:["50","5","16"],en:"Fifteen is 15 and fifty is 50. Listen to the end of the word.",ar:"fifteen هي 15 و fifty هي 50. انتبه إلى آخر الكلمة."},
+{id:"L1f",cat:"L1",type:"type",num:1,say:"The pool opens on the third of May.",s:"The pool opens on {} May.",ans:["3","3rd","third","the third"],hint:"a date / تاريخ",en:"The third is number 3. You can write 3 or 3rd.",ar:"the third تعني اليوم الثالث، ويمكنك كتابة 3 أو 3rd."},
+{id:"L1g",cat:"L1",type:"type",num:1,say:"You are in room 2 1 4. Oh, sorry, it is room 2 4 1.",s:"Room number: {}",ans:["241"],hint:"3 numbers / 3 أرقام",en:"The speaker says sorry and changes the number. Write the second one.",ar:"المتكلم اعتذر وغير الرقم، فاكتب الرقم الثاني."},
+
+{id:"S1a",cat:"S1",type:"type",s:"I was late {} the bus was slow.",ans:["because"],hint:"لأن (b, 7 letters)",en:"Because gives the reason. Remember: be + cause.",ar:"because تعطي السبب. تذكرها هكذا: be ثم cause."},
+{id:"S1b",cat:"S1",type:"type",s:"She is my best {}.",ans:["friend"],hint:"صديقة (f, 6 letters)",en:"The i comes before the e: fri-end.",ar:"حرف i يأتي قبل e في كلمة friend."},
+{id:"S1c",cat:"S1",type:"type",s:"Many {} live in this city.",ans:["people"],hint:"ناس (p, 6 letters)",en:"There is an o in the middle, but we do not say it.",ar:"يوجد حرف o في الوسط يكتب ولا ينطق."},
+{id:"S1d",cat:"S1",type:"pick",s:"The sea is {} today.",ans:["beautiful"],o:["beutiful","beautifull","butiful"],en:"Start with b, e, a, u. End with one l.",ar:"تبدأ الكلمة بالحروف b e a u وتنتهي بحرف l واحد."},
+{id:"S1e",cat:"S1",type:"type",s:"Today is Tuesday. Tomorrow is {}.",ans:["Wednesday"],hint:"يوم الأربعاء (W, 9 letters)",en:"We write Wed-nes-day, but we do not say the first d.",ar:"نكتب حرف d الأول ولا ننطقه: Wed ثم nes ثم day."},
+{id:"S1f",cat:"S1",type:"pick",s:"We had dinner in a {}.",ans:["restaurant"],o:["resturant","restaurent","restrant"],en:"Remember the middle: rest-au-rant.",ar:"انتبه إلى وسط الكلمة: rest ثم au ثم rant."},
+{id:"S1g",cat:"S1",type:"type",s:"We had a test {}. It was easy.",ans:["yesterday"],hint:"أمس (y, 9 letters)",en:"Yes + ter + day. It starts with yes.",ar:"تبدأ الكلمة بـ yes ثم ter ثم day."},
+
+{id:"R1a",cat:"R1",type:"pick",txt:OMAR,s:"What time does Omar finish work?",ans:["two o'clock"],o:["six o'clock","one o'clock","seven o'clock"],en:"Look for the word finishes. The text says: finishes at two.",ar:"ابحث عن كلمة finishes. النص يقول إنه ينتهي في الساعة الثانية."},
+{id:"R1b",cat:"R1",type:"pick",txt:OMAR,s:"Where is the hotel?",ans:["near the sea"],o:["near a school","in the desert","near the airport"],en:"The first sentence says: a small hotel near the sea.",ar:"الجملة الأولى تقول إن الفندق قريب من البحر."},
+{id:"R1c",cat:"R1",type:"type",txt:LIB,s:"You can use a computer for one {}.",ans:["hour"],hint:"ONE WORD from the text / كلمة واحدة من النص",en:"Look for the word computer in the text, then copy the word: one hour.",ar:"ابحث عن كلمة computer في النص ثم انقل الكلمة كما هي."},
+{id:"R1d",cat:"R1",type:"pick",txt:LIB,s:"Where are the books for children?",ans:["on the ground floor"],o:["upstairs","next to the computers","in a school"],en:"The computers are upstairs. The books for children are on the ground floor.",ar:"أجهزة الكمبيوتر في الأعلى، أما كتب الأطفال ففي الطابق الأرضي."},
+{id:"R1e",cat:"R1",type:"type",txt:BEE,s:"Bees carry yellow {} from flower to flower.",ans:["powder"],hint:"ONE WORD from the text / كلمة واحدة من النص",en:"Find yellow in the text. The next word is the answer. You do not need to know it.",ar:"ابحث عن كلمة yellow في النص، والكلمة التي بعدها هي الإجابة حتى لو لم تعرف معناها."},
+{id:"R1f",cat:"R1",type:"pick",txt:BEE,s:"What happens to many fruit trees without bees?",ans:["They give no fruit."],o:["They grow fast.","They make honey.","They turn yellow."],en:"The last sentence has the word without. It says: give no fruit.",ar:"الجملة الأخيرة فيها كلمة without وتقول إن الأشجار لا تعطي ثمارا."},
+{id:"R1g",cat:"R1",type:"pick",s:"You have one minute left and four empty answers. What do you do?",ans:["Write a guess for all four."],o:["Leave them empty.","Do only one of them.","Read the text again."],en:"A wrong answer takes no marks away, so a guess can only help you.",ar:"الإجابة الخاطئة لا تخصم درجات، لذلك التخمين لا يضرك."},
+
+{id:"G1a",cat:"G1",type:"spot",s:"My father work in a bank.",w:"work",ans:["works"],o:["working","is work"],en:"My father is one person (he), so the verb needs s.",ar:"الأب شخص واحد (he)، لذلك نضيف s إلى الفعل."},
+{id:"G1b",cat:"G1",type:"pick",s:"My city {} very hot in summer.",ans:["is"],o:["are",NONE,"have"],en:"Arabic can say this with no verb. English needs is.",ar:"في العربية نقول الجملة بدون فعل، لكن الإنجليزية تحتاج إلى is."},
+{id:"G1c",cat:"G1",type:"pick",s:"She {} two sisters.",ans:["has"],o:["have","is","there is"],en:"Use has with he, she and it.",ar:"نستخدم has مع he و she و it."},
+{id:"G1d",cat:"G1",type:"spot",s:"I am agree with this idea.",w:"am",ans:[CUT],o:["is","was"],en:"Agree is a verb. Say I agree, with no am.",ar:"كلمة agree فعل، فنقول I agree بدون am."},
+{id:"G1e",cat:"G1",type:"build",start:"The children",tiles:["play","football","after school"],ok:["play football after school"],end:".",en:"Person, then verb, then thing, then time.",ar:"الترتيب: الفاعل ثم الفعل ثم المفعول ثم الوقت."},
+{id:"G1f",cat:"G1",type:"pick",s:"Yesterday I {} to the mall.",ans:["went"],o:["go","goed","going"],en:"Yesterday is in the past. The past of go is went.",ar:"yesterday تدل على الماضي، وماضي go هو went."},
+{id:"G1g",cat:"G1",type:"spot",s:"He don't like fast food.",w:"don't",ans:["doesn't"],o:["not","isn't"],en:"Use doesn't with he, she and it.",ar:"نستخدم doesn't مع he و she و it."},
+
+{id:"L2a",cat:"L2",type:"pick",say:"You can get to the school by bus.",s:"ONE WORD ONLY. Travel by: {}",ans:["bus"],o:["the bus","a school bus","by bus"],en:"The rule says one word. Two words get no mark, even if the idea is right.",ar:"المطلوب كلمة واحدة. إذا كتبت كلمتين فلن تأخذ الدرجة حتى لو كان المعنى صحيحا."},
+{id:"L2b",cat:"L2",type:"type",say:"Please bring two pencils to the test.",s:"Bring two {}.",ans:["pencils"],hint:"ONE WORD / كلمة واحدة",en:"Two things, so the word needs s: pencils.",ar:"العدد اثنان، لذلك نكتب الكلمة بحرف s في آخرها."},
+{id:"L2c",cat:"L2",type:"type",say:"The lesson is in the library, next to the office.",s:"Place of the lesson: the {}",ans:["library"],hint:"ONE WORD / كلمة واحدة",en:"The lesson is in the library. The office is only next to it.",ar:"الدرس في المكتبة، أما المكتب فهو بجانبها فقط."},
+{id:"L2d",cat:"L2",type:"pick",say:"I would like a small room with a big window.",s:"She wants a room with a big {}.",ans:["window"],o:["door","bed","desk"],en:"Big goes with window. Small goes with room.",ar:"كلمة big تصف النافذة، وكلمة small تصف الغرفة."},
+{id:"L2e",cat:"L2",type:"pick",say:"First I wanted tea, but now I want juice, please.",s:"He wants {}.",ans:["juice"],o:["tea","coffee","water"],en:"After but, the speaker changes his mind. Listen for but.",ar:"بعد كلمة but غير المتكلم رأيه، فانتبه إلى هذه الكلمة."},
+{id:"L2f",cat:"L2",type:"type",say:"The museum is open every day, but it is closed on Monday.",s:"The museum is closed on {}.",ans:["Monday"],hint:"a day / يوم",en:"Listen for the word closed. Days start with a big letter.",ar:"انتبه إلى كلمة closed. أيام الأسبوع تبدأ بحرف كبير."},
+{id:"L2g",cat:"L2",type:"pick",s:"You did not hear answer 5. What do you do?",ans:["Guess, then listen for answer 6."],o:["Stop and think about it.","Leave it empty.","Ask to hear it again."],en:"You hear the recording one time only. Guess and go on.",ar:"تسمع التسجيل مرة واحدة فقط، لذلك خمن وانتقل إلى السؤال التالي."},
+
+{id:"R2a",cat:"R2",type:"pick",tf:1,txt:SHOP,s:"The shop sells cakes.",ans:["True"],o:["False","Not given"],en:"The text says: she sells bread and cakes.",ar:"النص يقول إنها تبيع الخبز والكعك."},
+{id:"R2b",cat:"R2",type:"pick",tf:1,txt:SHOP,s:"The shop is closed on Sunday.",ans:["False"],o:["True","Not given"],en:"The text says every day, so it is open on Sunday too.",ar:"النص يقول كل يوم، إذن المحل مفتوح يوم الأحد أيضا."},
+{id:"R2c",cat:"R2",type:"pick",tf:1,txt:SHOP,s:"Sara's brother works in the shop.",ans:["Not given"],o:["True","False"],en:"The text does not talk about a brother. We cannot know.",ar:"النص لا يذكر أي أخ، فلا يمكننا أن نعرف."},
+{id:"R2d",cat:"R2",type:"pick",tf:1,txt:"A camel can drink a lot of water in a few minutes. After that, it can walk for days and not drink again.",s:"Camels are faster than horses.",ans:["Not given"],o:["True","False"],en:"The text does not say anything about horses.",ar:"النص لا يذكر الخيول أبدا."},
+{id:"R2e",cat:"R2",type:"pick",txt:"Drink water before you feel thirsty. Go to bed early. Walk for half an hour every day.",s:"Choose the best title for the text.",ans:["How to stay healthy"],o:["The history of water","A walk in the desert","Why people sleep"],en:"A good title fits all the sentences, not only one.",ar:"العنوان الجيد يناسب كل الجمل وليس جملة واحدة."},
+{id:"R2f",cat:"R2",type:"pick",txt:"Many people now buy food on their phones. A driver brings it to the door. It is fast, but it costs more.",s:"Choose the best title for the text.",ans:["Buying food by phone"],o:["How to cook at home","A new phone for drivers","Cheap food in the market"],en:"All three sentences are about buying food with a phone.",ar:"الجمل الثلاث كلها عن شراء الطعام بالهاتف."},
+{id:"R2g",cat:"R2",type:"pick",s:"The question says cheap. Which words in a text mean the same?",ans:["does not cost much"],o:["costs a lot","is very old","is easy to find"],en:"The text often uses different words for the same idea.",ar:"النص يستخدم غالبا كلمات مختلفة لنفس المعنى."},
+
+{id:"S2a",cat:"S2",type:"type",s:"Kuwait is a small {}.",ans:["country"],hint:"دولة (c, 7 letters)",en:"Write coun, then try.",ar:"اكتب coun ثم try."},
+{id:"S2b",cat:"S2",type:"type",s:"My {} helps me with English at school.",ans:["teacher"],hint:"معلم (t, 7 letters)",en:"Teach + er. A teacher teaches.",ar:"نكتب teach ثم نضيف er."},
+{id:"S2c",cat:"S2",type:"pick",s:"He does not have {} money.",ans:["enough"],o:["enogh","enaugh","enuff"],en:"The end sounds like f, but we write gh.",ar:"نسمع في آخر الكلمة صوت f لكننا نكتب gh."},
+{id:"S2d",cat:"S2",type:"type",s:"A spider has {} legs.",ans:["eight"],hint:"ثمانية (e, 5 letters)",en:"We write gh, but we do not say it.",ar:"نكتب gh ولا ننطقهما."},
+{id:"S2e",cat:"S2",type:"pick",s:"I want to {} my English.",ans:["improve"],o:["imbrove","emprove","improv"],en:"Improve has p, and it ends with e.",ar:"الكلمة فيها p وليس b، وتنتهي بحرف e."},
+{id:"S2f",cat:"S2",type:"pick",s:"You cannot {} your car here.",ans:["park"],o:["bark","barc","parc"],en:"Park a car. Dogs bark.",ar:"park تعني يوقف السيارة، أما bark فتعني ينبح."},
+{id:"S2g",cat:"S2",type:"type",s:"I {} that English is useful.",ans:["think"],hint:"أعتقد (t, 5 letters)",en:"Think starts with th. You can use it to give your opinion.",ar:"تبدأ الكلمة بـ th، ويمكنك استخدامها لتعطي رأيك."},
+
+{id:"G2a",cat:"G2",type:"pick",s:"I like tea, {} I do not like coffee.",ans:["but"],o:["because","so","if"],en:"The two ideas are different, so we use but.",ar:"الفكرتان مختلفتان، لذلك نستخدم but."},
+{id:"G2b",cat:"G2",type:"pick",s:"I stay at home {} it is very hot outside.",ans:["because"],o:["but","so","or"],en:"The heat is the reason. Because comes before the reason.",ar:"الحر هو السبب، و because تأتي قبل السبب."},
+{id:"G2c",cat:"G2",type:"pick",s:"The shop was closed, {} we went home.",ans:["so"],o:["because","or","if"],en:"So comes before the result.",ar:"كلمة so تأتي قبل النتيجة."},
+{id:"G2d",cat:"G2",type:"pick",s:"Which one is correct?",ans:["I am tired. I want to sleep."],o:["I am tired I want to sleep.","i am tired. i want to sleep.","I tired. I want sleep."],en:"Two sentences need a full stop between them, and I is always a big letter.",ar:"نضع نقطة بين الجملتين، والضمير I يكتب دائما بحرف كبير."},
+{id:"G2e",cat:"G2",type:"build",start:"I study English",tiles:["because","I want","a good","job"],ok:["because I want a good job"],end:".",en:"One idea, then because, then the reason.",ar:"الفكرة أولا، ثم because، ثم السبب."},
+{id:"G2f",cat:"G2",type:"pick",s:"When I finish school, I {} look for a job.",ans:["will"],o:["am","was","have"],en:"This is in the future, so we use will.",ar:"الكلام عن المستقبل، لذلك نستخدم will."},
+{id:"G2g",cat:"G2",type:"spot",s:"I was ill, so I didn't went to school.",w:"went",ans:["go"],o:["gone","going"],en:"After didn't, use the verb with no change: go.",ar:"بعد didn't يأتي الفعل في صورته الأصلية: go."},
+
+{id:"W2a",cat:"W2",type:"pick",txt:ESSAY,s:"Which sentence is good for paragraph 1?",ans:["I agree that young children should not have phones."],o:["For example, my cousin has a new phone.","Another reason is that phones cost a lot.","Phones have many colors."],en:"Paragraph 1 gives your opinion and answers the question.",ar:"الفقرة الأولى فيها رأيك وتجيب عن السؤال."},
+{id:"W2b",cat:"W2",type:"pick",txt:ESSAY,s:"Which sentence gives a reason?",ans:["Phones stop children from sleeping early."],o:["I agree with this idea.","My phone is black.","This is my last paragraph."],en:"A reason tells the reader why you agree.",ar:"السبب يوضح للقارئ لماذا توافق."},
+{id:"W2c",cat:"W2",type:"pick",txt:ESSAY,s:"Which sentence gives an example?",ans:["My brother, who is seven, plays on his phone until midnight."],o:["I agree with this idea.","Phones are a problem.","So I think phones are bad for children."],en:"An example is about a real person, place or time.",ar:"المثال يكون عن شخص أو مكان أو وقت محدد."},
+{id:"W2d",cat:"W2",type:"pick",txt:ESSAY,s:"Which sentence is good for the last paragraph?",ans:["In conclusion, I think young children do not need phones."],o:["First, phones cost a lot of money.","For example, my friend has a phone.","Another reason is sleep."],en:"In conclusion tells the reader that this is the end. Give your opinion again.",ar:"عبارة In conclusion تعني الختام. اكتب رأيك مرة أخرى."},
+{id:"W2e",cat:"W2",type:"pick",s:"You need 250 words and you have 200. What do you do?",ans:["Add one more example."],o:["Stop and wait.","Write the same line again.","Write bigger letters."],en:"A short essay loses marks. An example is an easy way to add words.",ar:"المقال القصير يخسر درجات، والمثال طريقة سهلة لزيادة الكلمات."},
+{id:"W2f",cat:"W2",type:"pick",s:"Which writing task counts more?",ans:["Task 2, the essay"],o:["Task 1","They count the same.","The one you write first"],en:"Task 2 counts twice as much as Task 1. Keep 40 minutes for it.",ar:"وزن Task 2 ضعف Task 1، فاترك لها 40 دقيقة."},
+{id:"W2g",cat:"W2",type:"spot",s:"In my opinion, children needs more sleep.",w:"needs",ans:["need"],o:["needing","is need"],en:"Children means more than one (they), so there is no s.",ar:"children جمع (they)، لذلك لا نضيف s إلى الفعل."},
+
+{id:"C1a",cat:"W1A",type:"pick",txt:CHART,s:"Which sentence says the most important thing?",ans:["Class A read the most books."],o:["I like reading books.","Class B read 25 books.","Books are very expensive."],en:"The most important thing is usually the biggest number.",ar:"أهم شيء يكون غالبا أكبر رقم."},
+{id:"C1b",cat:"W1A",type:"pick",txt:CHART,s:"Class A read 40 books, {} Class C read only 10.",ans:["but"],o:["because","or","if"],en:"But is an easy way to compare two numbers.",ar:"كلمة but طريقة سهلة للمقارنة بين رقمين."},
+{id:"C1c",cat:"W1A",type:"pick",txt:CHART,s:"Which sentence do you write first?",ans:["The chart shows how many books three classes read."],o:["I think reading is good for students.","Class C read 10 books.","Thank you for reading my answer."],en:"First tell the reader what the chart is about.",ar:"أخبر القارئ أولا عن موضوع الرسم."},
+{id:"C1d",cat:"W1A",type:"type",s:"The number went {} from 20 to 35.",ans:["up"],hint:"ارتفع (u, 2 letters)",en:"35 is more than 20, so the number went up. For a smaller number, say went down.",ar:"الرقم 35 أكبر من 20، فنقول went up. وإذا قل الرقم نقول went down."},
+{id:"C1e",cat:"W1A",type:"spot",s:"The number of cars increase in 2015.",w:"increase",ans:["increased"],o:["increasing","increases"],en:"2015 is in the past, so we say increased.",ar:"عام 2015 في الماضي، لذلك نضيف d فيصبح الفعل increased."},
+{id:"C1f",cat:"W1A",type:"pick",s:"What do you leave out of this task?",ans:["your opinion"],o:["the numbers","the biggest thing","the years"],en:"Task 1 is only about what you see in the chart.",ar:"في Task 1 تكتب فقط ما تراه في الرسم."},
+{id:"C1g",cat:"W1A",type:"pick",s:"How many words do you need in Task 1?",ans:["150 or more"],o:["50 or more","100 or more","exactly 120"],en:"Count the words in one of your lines. Then you know how many lines you need.",ar:"عد الكلمات في سطر واحد من خطك لتعرف كم سطرا تحتاج."},
+
+{id:"D1a",cat:"W1G",type:"pick",s:"You write to a person you do not know. How do you start?",ans:["Dear Sir or Madam,"],o:["Hi my friend,","Hello you,","Hey there,"],en:"Use this when you do not know the name.",ar:"نستخدم هذه البداية عندما لا نعرف اسم الشخص."},
+{id:"D1b",cat:"W1G",type:"pick",s:"Which sentence goes at the start of the letter?",ans:["I am writing to ask about a course."],o:["I look forward to your answer.","Yours faithfully,","Thank you for your help."],en:"First tell the reader why you are writing.",ar:"أخبر القارئ أولا عن سبب الرسالة."},
+{id:"D1c",cat:"W1G",type:"pick",s:"The question gives you three points. How many do you write about?",ans:["all three"],o:["only the easy one","only two","none of them"],en:"Write two or three sentences for each point.",ar:"اكتب جملتين أو ثلاثا عن كل نقطة."},
+{id:"D1d",cat:"W1G",type:"spot",s:"I look forward to hear from you.",w:"hear",ans:["hearing"],o:["heard","hears"],en:"Learn this sentence by heart. It is a good last line.",ar:"احفظ هذه الجملة كما هي، فهي مناسبة لآخر الرسالة."},
+{id:"D1e",cat:"W1G",type:"pick",s:"You write to a good friend. How do you end?",ans:["Best wishes,"],o:["Yours faithfully,","Dear friend,","Dear Sir or Madam,"],en:"Best wishes is friendly. Yours faithfully is for a person you do not know.",ar:"Best wishes للأصدقاء، أما Yours faithfully فلشخص لا تعرفه."},
+{id:"D1f",cat:"W1G",type:"build",start:"Could you",tiles:["send me","more information","about the course"],ok:["send me more information about the course"],end:"?",en:"Could you is a polite way to ask.",ar:"Could you طريقة مهذبة للطلب."},
+{id:"D1g",cat:"W1G",type:"type",s:"Please {} me on this number.",ans:["call"],hint:"اتصل (c, 4 letters)",en:"Call has two l's. Say call me, with no to.",ar:"كلمة call فيها حرفا l، ونقول call me بدون to."},
+
+{id:"P1a",cat:"P1",type:"pick",txt:"Examiner: Do you like your city?",s:"Choose the best answer.",ans:["Yes, I do, because it is near the sea."],o:["Yes.","City is good yes like.","My city has a name."],en:"It answers the question and gives a reason.",ar:"هذه الإجابة ترد على السؤال وتعطي سببا."},
+{id:"P1b",cat:"P1",type:"pick",s:"You do not understand the question. What do you say?",ans:["Can you say that again, please?"],o:["What you say?","No English.","Yes, yes, thank you."],en:"This is polite and correct. Learn it by heart.",ar:"هذه جملة مهذبة وصحيحة، فاحفظها."},
+{id:"P1c",cat:"P1",type:"pick",txt:"Examiner: What do you do at the weekend?",s:"Choose the best answer.",ans:["I usually visit my grandmother."],o:["I am visit my grandmother.","Yes, I do.","Weekend is two days."],en:"The question asks what you do, so say one thing you do.",ar:"السؤال عن شيء تفعله، فاذكر شيئا واحدا تفعله."},
+{id:"P1d",cat:"P1",type:"build",start:"I like football",tiles:["because","I play it","with my friends"],ok:["because I play it with my friends"],end:".",en:"Answer + because + reason. You can use this for many questions.",ar:"الإجابة ثم because ثم السبب. يمكنك استخدام هذا الشكل مع أسئلة كثيرة."},
+{id:"P1e",cat:"P1",type:"pick",s:"You say one word wrong. What do you do?",ans:["Say it again correctly and go on."],o:["Stop talking.","Say sorry many times.","Start again from the first word."],en:"Small mistakes are normal. The examiner wants you to keep talking.",ar:"الأخطاء الصغيرة عادية، والمهم أن تكمل كلامك."},
+{id:"P1f",cat:"P1",type:"spot",s:"I am live in a flat with my family.",w:"am",ans:[CUT],o:["is","was"],en:"Live is a verb. Say I live, with no am.",ar:"كلمة live فعل، فنقول I live بدون am."},
+{id:"P1g",cat:"P1",type:"type",s:"That is a good question. I need a little {} to think.",ans:["time"],hint:"وقت (t, 4 letters)",en:"This sentence gives you two or three seconds to think.",ar:"هذه الجملة تعطيك ثانيتين أو ثلاثا للتفكير."}
+];
+const CAT5=c=>LESSONS[c];
+
+const CATS={
+ a:{n:"Articles",d:"a, an, the, or nothing",t:"article"},
+ p:{n:"Prepositions",d:"on, at, to, from",t:"preposition"},
+ s:{n:"Verb match",d:"he goes, they go",t:"verb"},
+ w:{n:"Word order",d:"put the words in the right place",t:"word"},
+ t:{n:"Word twins",d:"false friends: one Arabic word, two English words",t:"word"},
+ l:{n:"Spelling",d:"words the pen often gets wrong",t:"word"}};
+const ITEMS=[
+{id:"a1",cat:"a",type:"pick",s:"My brother is {} engineer in a large company.",ans:["an"],o:["a","the",NONE],en:"Say a or an before one job. Engineer starts with a vowel sound, so we use an.",ar:"نضع a أو an قبل الوظيفة المفردة، وكلمة engineer تبدأ بصوت متحرك فنستخدم an."},
+{id:"a2",cat:"a",type:"spot",s:"Most doctors agree that the sugar is bad for our teeth.",w:"the",ans:[CUT],o:["a","an"],en:"We mean sugar in general, so there is no the.",ar:"نتكلم عن السكر بشكل عام، فلا نضع the، مع أننا نقول في العربية \"السكر\"."},
+{id:"a3",cat:"a",type:"pick",s:"The internet is one of {} most useful inventions of the last century.",ans:["the"],o:["a","an",NONE],en:"Use the before most + adjective.",ar:"نضع the دائما قبل most مع الصفة في صيغة التفضيل."},
+{id:"a4",cat:"a",type:"spot",s:"He hopes to study at an university in Canada.",w:"an",ans:["a"],o:[CUT,"these"],en:"University starts with the sound \"you\", so we use a.",ar:"كلمة university تبدأ بصوت \"يو\" وليس بصوت متحرك، فنستخدم a."},
+{id:"a5",cat:"a",type:"pick",s:"The chart compares {} United Kingdom with three other countries.",ans:["the"],o:["a","an",NONE],en:"Country names with Kingdom or States need the.",ar:"أسماء الدول التي فيها Kingdom أو States تأخذ the."},
+{id:"a6",cat:"a",type:"pick",s:"In 2010, {} unemployment rose in all four countries.",ans:[NONE],o:["the","a","an"],en:"Unemployment is a general idea here, so it has no article.",ar:"البطالة هنا فكرة عامة، فلا نضع قبلها أي أداة، بعكس العربية."},
+{id:"a7",cat:"a",type:"type",s:"The sun rises in {} east.",ans:["the"],hint:"3 letters",en:"Say the before east, west, north and south when they are places.",ar:"نضع the قبل الجهات الأربع عندما تكون اسما للمكان."},
+
+{id:"p1",cat:"p",type:"pick",s:"The price depends {} the length of the course.",ans:["on"],o:["of","from","in"],en:"The verb depend goes with on.",ar:"الفعل depend يأتي معه on، مثل \"يعتمد على\"."},
+{id:"p2",cat:"p",type:"spot",s:"My flat is near from the city centre.",w:"from",ans:[CUT],o:["of","with"],en:"Near does not need from. Say near the city centre.",ar:"نقول في العربية \"قريب من\"، لكن near لا تأخذ from."},
+{id:"p3",cat:"p",type:"spot",s:"My sister is married from a Canadian engineer.",w:"from",ans:["to"],o:["with","of"],en:"In English you are married to someone.",ar:"نقول في العربية \"متزوجة من\"، لكن في الإنجليزية married to."},
+{id:"p4",cat:"p",type:"pick",s:"We discussed {} the problem with our manager.",ans:[NONE],o:["about","on","for"],en:"Discuss already means talk about, so add nothing.",ar:"الفعل discuss معناه \"ناقش\"، ولا يأتي بعده حرف جر."},
+{id:"p5",cat:"p",type:"type",s:"Sales went up {} 20% in 2012 to 35% in 2018.",ans:["from"],hint:"4 letters",en:"Use from for the start and to for the end.",ar:"نستخدم from لنقطة البداية و to لنقطة النهاية."},
+{id:"p6",cat:"p",type:"spot",s:"The team arrived to the airport before midnight.",w:"to",ans:["at"],o:["on","for"],en:"Say arrive at a building and arrive in a city. We do not say arrive to.",ar:"نقول \"وصل إلى\"، لكن في الإنجليزية arrive at للمبنى و arrive in للمدينة."},
+{id:"p7",cat:"p",type:"pick",s:"Many young people are good {} using new technology.",ans:["at"],o:["in","on","for"],en:"Say good at + a skill.",ar:"نقول \"جيد في\"، لكن مع المهارة نستخدم good at."},
+
+{id:"s1",cat:"s",type:"spot",s:"Everyone in my family speak two languages.",w:"speak",ans:["speaks"],o:["speaking","are speaking"],en:"Everyone takes a verb like he or she: everyone speaks.",ar:"كلمة everyone تعامل معاملة المفرد، فنضيف s للفعل."},
+{id:"s2",cat:"s",type:"pick",s:"The number of cars {} increased since 2005.",ans:["has"],o:["have","are","were"],en:"The subject is the number, and it is singular.",ar:"الفاعل هو the number وهو مفرد، وليس cars."},
+{id:"s3",cat:"s",type:"spot",s:"The information in these tables are useful.",w:"are",ans:["is"],o:["were","be"],en:"Information has no plural in English, so use is.",ar:"كلمة \"معلومات\" جمع في العربية، لكن information تعامل كمفرد."},
+{id:"s4",cat:"s",type:"type",s:"Nowadays, my father {} to work by train.",ans:["goes"],hint:"go, present simple",en:"With he, she or it, go becomes goes.",ar:"مع المفرد الغائب في المضارع البسيط يتحول go إلى goes."},
+{id:"s5",cat:"s",type:"spot",s:"One of the main reasons are the high cost of housing.",w:"are",ans:["is"],o:["were","have"],en:"The subject is one, so use is.",ar:"الفاعل هو One وليس reasons، فالفعل مفرد."},
+{id:"s6",cat:"s",type:"pick",s:"Living in a big city {} expensive for young families.",ans:["is"],o:["are","be",NONE],en:"An English sentence needs a verb. Living in a big city is one thing, so use is.",ar:"الجملة الاسمية في العربية بلا فعل، لكن الإنجليزية تحتاج is."},
+{id:"s7",cat:"s",type:"pick",s:"There {} many reasons for this change.",ans:["are"],o:["is","have","has"],en:"Reasons is plural, so say there are.",ar:"كلمة reasons جمع، فنقول there are. ولا نستخدم have بمعنى \"يوجد\"."},
+
+{id:"w1",cat:"w",type:"build",start:"She bought",tiles:["an","expensive","black","car"],ok:["an expensive black car"],end:".",en:"Adjectives go before the noun, and colour goes last.",ar:"الصفة تأتي قبل الاسم في الإنجليزية، واللون أقرب صفة للاسم."},
+{id:"w2",cat:"w",type:"build",start:"Could you tell me",tiles:["where","the station","is"],ok:["where the station is"],end:"?",en:"After could you tell me, use normal order: the station is.",ar:"بعد Could you tell me يأتي الفاعل قبل الفعل، لا كترتيب السؤال العادي."},
+{id:"w3",cat:"w",type:"build",start:"My sister",tiles:["speaks","English","very","well"],ok:["speaks English very well"],end:".",en:"Put very well after the object. Do not split the verb and its object.",ar:"نضع very well بعد المفعول به، ولا نفصل بين الفعل والمفعول."},
+{id:"w4",cat:"w",type:"build",start:"",tiles:["why","do","people","move","to cities"],ok:["why do people move to cities"],end:"?",en:"In a question, do comes before the subject.",ar:"في السؤال نضع do قبل الفاعل، ولا يكفي أن نبدأ بكلمة why."},
+{id:"w5",cat:"w",type:"build",start:"This room is not",tiles:["big","enough","for","five people"],ok:["big enough for five people"],end:".",en:"Enough goes after the adjective: big enough.",ar:"كلمة enough تأتي بعد الصفة: big enough."},
+{id:"w6",cat:"w",type:"build",start:"In 2008,",tiles:["the price","of oil","rose","sharply"],ok:["the price of oil rose sharply","the price of oil sharply rose"],end:".",en:"The subject comes before the verb: the price of oil rose.",ar:"في العربية نبدأ بالفعل \"ارتفع السعر\"، وفي الإنجليزية الفاعل أولا."},
+{id:"w7",cat:"w",type:"build",start:"The man",tiles:["who","lives","next door","is","a doctor","he"],ok:["who lives next door is a doctor","who is a doctor lives next door"],end:".",extra:1,en:"The man is already the subject, so do not add he.",ar:"الفاعل The man موجود، فلا نضيف he بعد جملة who."},
+
+{id:"t1",cat:"t",type:"pick",s:"Can you {} me your pen? I will give it back tomorrow.",ans:["lend"],o:["borrow","owe","keep"],en:"Lend means give for a short time. Borrow means take for a short time.",ar:"الفعل lend معناه \"يُسلّف\"، أما borrow فمعناه \"يستلف\"."},
+{id:"t2",cat:"t",type:"spot",s:"Please open the lights before you start reading.",w:"open",ans:["turn on"],o:["start","play"],en:"We open doors and books. We turn on lights and machines.",ar:"نقول \"افتح النور\" في العامية، لكن مع الأجهزة والنور نستخدم turn on."},
+{id:"t3",cat:"t",type:"pick",s:"My uncle {} about 900 dinars a month from his job.",ans:["earns"],o:["wins","gains","beats"],en:"You earn money from work. You win a game or a prize.",ar:"كلمة \"يكسب\" لها أكثر من فعل: earn للراتب و win للمباراة أو الجائزة."},
+{id:"t4",cat:"t",type:"spot",s:"Students teach a lot from their mistakes.",w:"teach",ans:["learn"],o:["know","explain"],en:"Learn is for the student. Teach is for the teacher.",ar:"الفعل learn معناه \"يتعلم\"، و teach معناه \"يُعلّم\"."},
+{id:"t5",cat:"t",type:"pick",s:"He {} me that the exam was easy.",ans:["told"],o:["said","spoke","talked"],en:"Use tell + person: he told me. Said does not take me after it.",ar:"كلمة \"قال لي\" هي told me، أما said فلا يأتي بعدها الشخص مباشرة."},
+{id:"t6",cat:"t",type:"pick",s:"We stayed at home because of the {} rain.",ans:["heavy"],o:["strong","big","thick"],en:"English says heavy rain and strong wind.",ar:"نقول \"مطر قوي\"، لكن في الإنجليزية heavy rain."},
+{id:"t7",cat:"t",type:"spot",s:"I always make my homework before dinner.",w:"make",ans:["do"],o:["work","create"],en:"Say do homework. Use make for new things, like make a cake.",ar:"كلمة \"أعمل\" قد تكون do أو make، ومع الواجب نستخدم do."},
+
+{id:"l1",cat:"l",type:"type",s:"The {} should spend more money on schools.",ans:["government"],hint:"الحكومة · g + 9 letters",en:"Govern + ment. Do not forget the n in the middle.",ar:"الكلمة من govern ثم ment، فلا تنس حرف n في الوسط."},
+{id:"l2",cat:"l",type:"spot",s:"The new airport is bigger then the old one.",w:"then",ans:["than"],o:["that","them"],en:"Than compares two things. Then is about time.",ar:"نستخدم than للمقارنة، أما then فمعناها \"ثم\"."},
+{id:"l3",cat:"l",type:"type",s:"Many parents {} that sport is good for children.",ans:["believe"],hint:"يعتقدون · b + 6 letters",en:"Believe has ie in the middle, and it ends in e.",ar:"في وسط الكلمة ie وليس ei، وآخرها حرف e."},
+{id:"l4",cat:"l",type:"pick",s:"We must protect the {} from plastic waste.",ans:["environment"],o:["enviroment","envirnment","environmant"],en:"Environ + ment. There is an n before ment.",ar:"يوجد حرف n قبل ment لا نسمعه جيدا: environment."},
+{id:"l5",cat:"l",type:"spot",s:"There house is close to a large park.",w:"There",ans:["Their"],o:["They're","Them"],en:"Their shows who owns it. There is about a place.",ar:"كلمة Their للملكية، و There للمكان، والنطق واحد."},
+{id:"l6",cat:"l",type:"type",s:"We live in a small {} on the third floor.",ans:["apartment"],hint:"شقة · a + 8 letters",en:"Apartment has one p, and it is p, not b.",ar:"فيها حرف p واحد، وليس b لأن صوت p غير موجود في العربية."},
+{id:"l7",cat:"l",type:"pick",s:"The two charts show very {} results.",ans:["different"],o:["diffrent","differant","deferent"],en:"Differ + ent. Write double f and both e letters.",ar:"الكلمة من differ ثم ent، بحرفي f وحرف e بعدهما."}
+];
+/* ===== SETTINGS: easy to change ===== */
+const INK=5, STREAK_FOR_INK=3, COMEBACK=2, MIX=10, KEY="redpen.v1";
+
+const $=id=>document.getElementById(id), app=$("app");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const byId=Object.fromEntries(ITEMS.concat(ITEMS5).map(i=>[i.id,i]));
+let save={seen:{},best:{},snd:true,ar:true,mode:"b5",test:"A"};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.seen&&x.best)save={...save,...x}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let ac;
+function tone(list){if(!save.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();list.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(.16,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.02)})}catch(e){}}
+const S={ok:()=>tone([[660,0,.12],[880,.1,.2]]),no:()=>tone([[260,0,.18],[210,.15,.25]]),end:()=>tone([[523,0,.15],[659,.14,.15],[784,.28,.15],[1047,.42,.45]])};
+
+/* Where the right answer sits. No place twice in a row, and never a steady pattern such as 1,2,3,4 or 1,3,1,3. */
+let places=[];
+function place(n){
+  const L=places.length,last=places[L-1];
+  const c=[...Array(n).keys()].filter(p=>{
+    if(p===last)return false;
+    if(L>=2){const m=k=>((k%4)+4)%4;if(m(p-last)===m(last-places[L-2]))return false;}
+    return true});
+  const pool=c.length?c:[...Array(n).keys()].filter(p=>p!==last);
+  const p=pool[Math.floor(Math.random()*pool.length)];places.push(p);return p}
+function options(it){if(it.tf)return TFN;const w=shuffle(it.o);w.splice(place(w.length+1),0,it.ans[0]);return w}
+
+/* ===== BAND 5 MODE: screens and meter ===== */
+const READY=.8, SKILL_MIN=.7, CLOSE=.5; // the meter: share of items right on the first try
+const path5=()=>["L1","S1","R1","G1","L2","R2","S2","G2","W2","W1A","W1G","P1"].filter(l=>!LESSONS[l].test||LESSONS[l].test===save.test);
+const in5=l=>ITEMS5.filter(i=>i.cat===l), good5=i=>!!(save.seen[i.id]&&save.seen[i.id].ok);
+const mine5=()=>ITEMS5.filter(i=>path5().includes(i.cat));
+const weak5=()=>mine5().filter(i=>save.seen[i.id]&&!save.seen[i.id].ok);
+function meter(){const a=mine5(),p=a.filter(good5).length/a.length,sk={};
+  for(const k in SKILLS){const x=a.filter(i=>LESSONS[i.cat].k===k);sk[k]=x.filter(good5).length/x.length}
+  const lv=p>=READY&&Object.values(sk).every(v=>v>=SKILL_MIN)?2:p>=CLOSE?1:0;return{p,sk,lv}}
+const LV=[["Far","ما زال الطريق طويلا"],["Close","اقتربت"],["Ready to try","جاهز للتجربة"]];
+const tabs=()=>`<div class="row tabs"><button class="ghost ${save.mode!=="more"?"cur":""}" data-m="b5" aria-pressed="${save.mode!=="more"}">Band 5</button><button class="ghost ${save.mode==="more"?"cur":""}" data-m="more" aria-pressed="${save.mode==="more"}">Stronger English</button></div>`;
+function wireTabs(){app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{save.mode=b.dataset.m;store();home()})}
+function home5(){
+  G=null;const m=meter(),P=path5(),nx=P.find(l=>!in5(l).every(i=>save.seen[i.id])),w=weak5(),go=nx?nx:w.length?"fix5":"mix5",done=l=>in5(l).every(i=>save.seen[i.id]);
+  app.innerHTML=topBar(false)+`<main class="paper">${tabs()}<h1>Start with <span>five minutes</span></h1>
+  <p>Easy marks first. One small lesson each day.</p><p class="ar">نبدأ بالدرجات السهلة. درس صغير كل يوم.</p>
+  <button class="go" id="go5">${nx?`Start: ${LESSONS[nx].n}`:w.length?"Fix my mistakes":"Practice again"}</button>
+  <h2 class="h">How near am I?</h2><p class="ar">إلى أي مدى اقتربت؟</p>
+  <div class="mt" role="img" aria-label="${LV[m.lv][0]}">${LV.map((x,i)=>`<div class="${i===m.lv?"now":""}"><b>${x[0]}</b><span class="ar">${x[1]}</span></div>`).join("")}</div>
+  <div class="sk">${Object.entries(SKILLS).map(([k,s])=>`<div><span>${s[0]} <span class="ar in">${s[1]}</span></span><i><u style="width:${Math.round(m.sk[k]*100)}%"></u></i><b>${Math.round(m.sk[k]*100)}%</b></div>`).join("")}</div>
+  <p>${m.lv===2?"You know most of this game. Now try a full free practice test from an official IELTS website.":"The meter goes up when you are right on the first try."}</p><p class="ar">${m.lv===2?"أنت تعرف معظم ما في هذه اللعبة. جرب الآن اختبارا تجريبيا كاملا ومجانيا من موقع رسمي للآيلتس.":"يرتفع المؤشر عندما تجيب إجابة صحيحة من أول مرة."}</p>
+  <h2 class="h">My test</h2><p class="ar">نوع الاختبار</p><div class="row"><button class="ghost ${save.test==="A"?"cur":""}" data-test="A" aria-pressed="${save.test==="A"}">Academic</button><button class="ghost ${save.test==="G"?"cur":""}" data-test="G" aria-pressed="${save.test==="G"}">General Training</button></div>
+  <h2 class="h">All lessons</h2><p class="ar">كل الدروس</p>
+  <div class="pages">${P.map((l,i)=>`<button class="pg" data-l="${l}"><b>${i+1}. ${LESSONS[l].n}</b><small class="ar">${LESSONS[l].a}</small><small class="got">${done(l)?`Right on the first try: ${in5(l).filter(good5).length} of ${in5(l).length}`:SKILLS[LESSONS[l].k][0]}</small></button>`).join("")}</div>
+  ${w.length?`<button class="ghost" id="fix5">Fix my mistakes (${w.length})</button>`:""}
+  <h2 class="h">What is band 5?</h2><p>A band 5 user can talk and write about simple things, but makes many mistakes. You do not need perfect English.</p><p class="ar">صاحب المستوى 5 يستطيع التعبير عن الأشياء البسيطة لكنه يخطئ كثيرا. لا تحتاج إلى إنجليزية ممتازة.</p>
+  <p>In Listening, band 5 is about 16 right answers from 40. In ${save.test==="A"?"Academic Reading it is about 15":"General Training Reading it is about 23"} from 40. The number changes a little from test to test.</p><p class="ar">في الاستماع يحتاج المستوى 5 إلى حوالي 16 إجابة صحيحة من 40، وفي القراءة إلى حوالي ${save.test==="A"?"15":"23"} من 40. يتغير الرقم قليلا من اختبار إلى آخر.</p>
+  ${Object.keys(save.seen).length?'<button class="ghost" id="reset">Clear my progress</button>':""}
+  <p class="fine">All questions are original. This game is not made, checked or approved by the owners of IELTS. The meter is only about this game. It does not predict or promise a band. Your progress stays on this device.</p>
+  <p class="fine ar">كل الأسئلة أصلية. هذه اللعبة ليست من أصحاب اختبار الآيلتس ولم يعتمدوها. المؤشر خاص باللعبة فقط ولا يتوقع درجتك ولا يعدك بها. يبقى تقدمك محفوظا على هذا الجهاز.</p></main>`;
+  wireTop();wireTabs();$("go5").onclick=()=>open5(go);if($("fix5"))$("fix5").onclick=()=>open5("fix5");
+  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>open5(b.dataset.l));
+  app.querySelectorAll("[data-test]").forEach(b=>b.onclick=()=>{save.test=b.dataset.test;store();home()});wireReset();scrollTo(0,0)}
+function open5(l){if(!LESSONS[l])return start5(l);const L=LESSONS[l];
+  app.innerHTML=topBar(true)+`<main class="paper"><span class="tag">${SKILLS[L.k][0]}</span><h2>${L.n}</h2><p class="ar">${L.a}</p><ul class="plan">${L.plan.map(([e,a])=>`<li>${esc(e)}<span class="ar">${esc(a)}</span></li>`).join("")}</ul><button class="go" id="st5">I am ready</button></main>`;
+  wireTop();$("st5").onclick=()=>start5(l);scrollTo(0,0)}
+/* a True item and a False item do not stand side by side */
+const clash=(a,b)=>!!(a&&b&&byId[a].tf&&byId[b].tf&&[byId[a].ans[0],byId[b].ans[0]].sort().join()==="False,True");
+function order5(ids){let q=shuffle(ids);for(let k=0;k<300&&q.some((x,i)=>clash(x,q[i+1]));k++)q=shuffle(ids);return q}
+function start5(l){const pool=l==="fix5"?shuffle(weak5()).slice(0,7):l==="mix5"?shuffle(mine5()).slice(0,7):in5(l);
+  const q=order5(pool.map(i=>i.id));places=[];G={b5:1,cat:l,q,all:q.slice(),n:q.length,done:[],missed:new Set(),ink:INK,streak:0};ask()}
+function back5(id){const n=G.q.length,c=Math.min(COMEBACK,n),free=k=>!clash(k?G.q[k-1]:id,id)&&!clash(id,G.q[k]);
+  const at=[...Array(n+1).keys()].filter(free).sort((a,b)=>(a<c)-(b<c)||Math.abs(a-c)-Math.abs(b-c))[0];G.q.splice(at===undefined?n:at,0,id)}
+function end5(){const f=G.n-G.missed.size,l=G.cat,L=LESSONS[l],m=meter();S.end();
+  app.innerHTML=topBar(true)+`<main class="paper"><div class="stamp ok">Lesson done</div><h2>Right on the first try: ${f} of ${G.n}</h2><p class="ar">الإجابات الصحيحة من أول مرة: ${f} من ${G.n}</p>
+  <p>Meter: <b>${LV[m.lv][0]}</b></p>${L&&L.after?`<p><b>${esc(L.after[0])}</b></p><p class="ar">${esc(L.after[1])}</p>`:""}<p>Read these sentences aloud once.</p><p class="ar">اقرأ هذه الجمل بصوت عال مرة واحدة.</p>${list(G.all)}<div class="row"><button class="go" id="hm">Finish</button><button class="ghost" id="re">Do it again</button></div></main>`;
+  wireTop();$("hm").onclick=home;$("re").onclick=()=>open5(l);scrollTo(0,0)}
+/* the device's own English voice. If there is none, the student reads the words instead. */
+const voice=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));return v.find(x=>x.localService&&/GB/i.test(x.lang))||v.find(x=>x.localService)||v[0]||null}catch(e){return null}};
+try{speechSynthesis.getVoices()}catch(e){}
+function speak(t,r){const v=voice();if(!v)return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=r;u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))showSaid()};speechSynthesis.speak(u);return true}catch(e){return false}}
+function showSaid(){if($("said")&&G&&G.it.say)$("said").innerHTML=`<p>There is no sound on this device. Read the words.</p><p class="ar">لا يوجد صوت على هذا الجهاز، فاقرأ الكلمات.</p><p class="full">${esc(G.it.say)}</p>`}
+const sayBox=()=>`<div class="row say"><button class="go" id="s1">Listen</button><button class="ghost" id="s2">Slowly</button></div><div id="said"></div>`;
+function wireSay(it){const f=r=>()=>{if(!speak(it.say,r))showSaid()};$("s1").onclick=f(.95);$("s2").onclick=f(.65)}
+
+/* ===== GAME ===== */
+let G=null;
+function weight(i){const r=save.seen[i.id];return !r?1:r.miss&&!r.ok?0:r.miss?2:3}
+function start(cat,first){
+  let q=cat==="mix"?shuffle(ITEMS).sort((a,b)=>weight(a)-weight(b)).slice(0,MIX):shuffle(ITEMS.filter(i=>i.cat===cat));
+  q=shuffle(q).map(i=>i.id);
+  if(first)q=q.filter(i=>first.includes(i)).concat(q.filter(i=>!first.includes(i)));
+  places=[];
+  G={cat,q,all:q.slice(),n:q.length,done:[],missed:new Set(),ink:INK,streak:0};ask()}
+const title=c=>c==="mix"?"Mixed page":CATS[c].n;
+function topBar(back){return `<div class="top">${back?'<button class="tog" id="home">Leave page</button>':""}<span class="grow"></span><button class="tog" id="tAr" aria-pressed="${save.ar}">Arabic help: ${save.ar?"on":"off"}</button><button class="tog" id="tS" aria-pressed="${save.snd}">Sound: ${save.snd?"on":"off"}</button></div>`}
+function wireTop(){document.body.classList.toggle("noar",!save.ar);
+  if($("home"))$("home").onclick=home;
+  $("tAr").onclick=()=>{save.ar=!save.ar;store();document.body.classList.toggle("noar",!save.ar);$("tAr").textContent="Arabic help: "+(save.ar?"on":"off");$("tAr").setAttribute("aria-pressed",save.ar)};
+  $("tS").onclick=()=>{save.snd=!save.snd;store();$("tS").textContent="Sound: "+(save.snd?"on":"off");$("tS").setAttribute("aria-pressed",save.snd)}}
+function home(){
+  try{speechSynthesis.cancel()}catch(e){}
+  if(save.mode!=="more")return home5();
+  G=null;const got=ITEMS.filter(i=>save.seen[i.id]&&save.seen[i.id].ok).length;
+  app.innerHTML=topBar(false)+`<main class="paper">${tabs()}<h1>The <span>red pen</span> is yours</h1>
+  <p>Arabic and English do not work the same way. Find the mistake, fix it, and keep your ink.</p>
+  <p class="ar">العربية والإنجليزية مختلفتان في التركيب. ابحث عن الخطأ، وصححه، وحافظ على الحبر.</p>
+  <p>You start with ${INK} drops of ink. A mistake costs one drop. ${STREAK_FOR_INK} right answers in a row give one back.</p>
+  <button class="go" data-c="mix">Start a mixed page</button>
+  <div class="pages">${Object.entries(CATS).map(([k,c])=>{const n=ITEMS.filter(i=>i.cat===k).length;return `<button class="pg" data-c="${k}"><b>${c.n}</b><small>${c.d}</small><small class="got">${save.best[k]!=null?`Best page: ${save.best[k]} of ${n} on the first try`:`${n} sentences`}</small></button>`}).join("")}</div>
+  <p><b>Traps you know: ${got} of ${ITEMS.length}</b></p>
+  ${Object.keys(save.seen).length?'<button class="ghost" id="reset">Clear my progress</button>':""}
+  <p class="fine">Prototype 2. Practice for the grammar and spelling you need in English exams such as IELTS. All sentences are original. This game is not made, checked or approved by the owners of IELTS, and it does not predict a score. Your progress stays on this device.</p></main>`;
+  wireTop();wireTabs();app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>start(b.dataset.c));
+  wireReset();
+  scrollTo(0,0)}
+function wireReset(){if($("reset")){let sure=false;$("reset").onclick=()=>{if(!sure){sure=true;$("reset").textContent="Tap again to clear everything";return}save.seen={};save.best={};store();home()}}}
+const DROP='<path d="M10 1C10 1 2 12 2 17a8 8 0 0 0 16 0C18 12 10 1 10 1z" fill="#ff5b67" stroke="#fff" stroke-width="1.5"/>';
+function hud(){return G.b5?`<div class="hud"><span>${G.done.length} of ${G.n}</span><div class="bar"><i style="width:${100*G.done.length/G.n}%"></i></div></div>`:`<div class="hud"><span class="drops" role="img" aria-label="${G.ink} drops of ink left">${[...Array(INK)].map((_,i)=>`<svg class="drop ${i<G.ink?"":"off"}" viewBox="0 0 20 26">${DROP}</svg>`).join("")}</span><span>Fixed ${G.done.length} of ${G.n}</span><div class="bar"><i style="width:${100*G.done.length/G.n}%"></i></div>${G.streak>1?`<span>${G.streak} in a row</span>`:""}</div>`}
+/* the whole correct sentence; mark=true shows the fix in red */
+function fixed(it,mark){const m=x=>mark?`<span class="fix">${esc(x)}</span>`:esc(x);
+  if(it.type==="build"){let t=(it.start?it.start+" ":"")+it.ok[0]+it.end;return m(t[0].toUpperCase()+t.slice(1))}
+  const a=it.ans[0],cut=a===NONE||a===CUT;
+  if(it.type==="spot")return it.s.split(" ").map((x,i)=>i===spotAt(it)?(cut?null:m(a)):esc(x)).filter(x=>x!==null).join(" ");
+  if(!it.s.includes("{}"))return esc(it.s)+" "+m(a);const [b,c]=it.s.split("{}");return cut?esc(b.trimEnd())+esc(c):esc(b)+m(a)+esc(c)}
+const spotAt=it=>it.s.split(" ").indexOf(it.w);
+function ask(){
+  const it=byId[G.q[0]],again=G.missed.has(it.id);G.it=it;G.over=false;
+  let task,body,tar;
+  if(it.type==="spot"){task=G.b5?"Tap the wrong word.":`Tap the wrong ${CATS[it.cat].t}.`;tar="اضغط على الكلمة الخاطئة.";
+    body=`<div class="sent" id="sent">${it.s.split(" ").map((x,i)=>`<button class="tok" data-i="${i}">${esc(x)}</button>`).join(" ")}</div><div id="act"></div>`}
+  else if(it.type==="build"){task=it.extra?"Tap the cards in the right order. One card is extra.":"Tap the cards in the right order.";tar=it.extra?"رتب البطاقات. توجد بطاقة زائدة.":"رتب البطاقات بالترتيب الصحيح.";
+    body=`<div class="line" id="line" aria-live="polite"></div><div class="tiles" id="tiles"></div><div id="act"><button class="go" id="chk" disabled>Check</button></div>`}
+  else{task=(it.say?"Listen. ":it.txt?"Read. ":"")+(it.type==="type"?(it.num?"Write the number.":"Write the missing word."):it.tf?"True, false or not given?":"Choose the right answer.");tar=(it.say?"استمع. ":it.txt?"اقرأ. ":"")+(it.type==="type"?(it.num?"اكتب الرقم.":"اكتب الكلمة الناقصة."):it.tf?"صح أم خطأ أم غير مذكور؟":"اختر الإجابة الصحيحة.");
+    const [b,c]=it.s.split("{}");
+    body=`${it.txt?`<div class="txt">${esc(it.txt)}</div>`:""}${it.say?sayBox():""}<div class="sent" id="sent">${esc(b)}${c===undefined?"":`<span class="gap" id="gap">&nbsp;</span>${esc(c)}`}</div><div id="act"></div>`}
+  app.innerHTML=topBar(true)+hud()+`<main class="paper"><span class="tag">${(G.b5?LESSONS:CATS)[it.cat].n}</span>${again?'<span class="tag again">Try this one again</span>':""}<p class="task" id="task">${task}</p><p class="ar" id="tar">${tar}</p>${body}<div id="fb" aria-live="polite"></div></main>`;
+  wireTop();
+  if(it.type==="spot")app.querySelectorAll(".tok").forEach(b=>b.onclick=()=>tapWord(+b.dataset.i));
+  if(it.say)wireSay(it);
+  if(it.type==="pick")showOpts(it);
+  if(it.type==="type"){$("act").innerHTML=`<p>Clue: <span dir="auto">${esc(it.hint)}</span></p><form id="f"><input class="type" id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Missing word"><button class="go">Check</button></form>`;
+    $("inp").focus({preventScroll:true});
+    $("f").onsubmit=e=>{e.preventDefault();const v=$("inp").value.trim().toLowerCase().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[.,!?]+$/,"");if(!v)return;$("inp").disabled=true;$("f").querySelector("button").remove();const t=x=>it.num?x.replace(/[\s-]/g,""):x.replace(/\s+/g," ");finish(it.ans.some(a=>t(a.toLowerCase())===t(v)),$("inp").value.trim())}}
+  if(it.type==="build")build(it);
+  scrollTo(0,0)}
+function tapWord(i){const it=G.it;if(G.over)return;const toks=app.querySelectorAll(".tok");
+  toks.forEach(b=>{b.onclick=null;b.disabled=true;b.style.color="inherit"});
+  toks[spotAt(it)].classList.add("bad");
+  if(i!==spotAt(it)){finish(false,toks[i].textContent);return}
+  $("task").textContent="Yes, that is the mistake. Now fix it.";$("tar").textContent="نعم، هذا هو الخطأ. الآن صححه.";showOpts(it)}
+function showOpts(it){const o=options(it);G.opts=o;
+  $("act").innerHTML=`<div class="opts">${o.map((x,i)=>`<button class="opt" data-v="${esc(x)}"><span class="key">${i+1}</span>${esc(x)}</button>`).join("")}</div>`;
+  $("act").querySelectorAll(".opt").forEach((b,i)=>b.onclick=()=>{if(G.over)return;const good=o[i]===it.ans[0];
+    $("act").querySelectorAll(".opt").forEach((c,j)=>{c.disabled=true;if(o[j]===it.ans[0])c.classList.add("yes")});if(!good)b.classList.add("no");finish(good,o[i])})}
+function build(it){let order=shuffle(it.tiles.map((_,i)=>i)),put=[];
+  const txt=a=>a.map(i=>it.tiles[i]).join(" ");
+  for(let k=0;k<20&&it.ok.some(x=>txt(order).startsWith(x));k++)order=shuffle(order);
+  const draw=()=>{$("line").innerHTML=(it.start?`<span>${esc(it.start)}</span>`:"")+put.map(i=>`<button class="tile" data-r="${i}">${esc(it.tiles[i])}</button>`).join("")+`<span>${it.end}</span>`;
+    $("tiles").innerHTML=order.map(i=>`<button class="tile" data-t="${i}" ${put.includes(i)?"disabled":""}>${esc(it.tiles[i])}</button>`).join("");
+    $("chk").disabled=put.length<it.tiles.length-(it.extra||0);
+    $("line").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{put=put.filter(x=>x!==+b.dataset.r);draw()});
+    $("tiles").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{put.push(+b.dataset.t);draw()})};
+  draw();
+  $("chk").onclick=()=>{const g=it.ok.includes(txt(put));app.querySelectorAll(".tile").forEach(b=>b.disabled=true);$("line").querySelectorAll(".tile").forEach(b=>b.style.opacity=1);$("tiles").remove();$("chk").remove();finish(g,txt(put))}}
+function finish(good,said){
+  if(G.over)return;G.over=true;const it=G.it;G.q.shift();
+  const r=save.seen[it.id]=save.seen[it.id]||{ok:0,miss:0};let bonus="";
+  if(good){if(!G.missed.has(it.id))r.ok++;G.done.push(it.id);G.streak++;S.ok();
+    if(!G.b5&&G.streak%STREAK_FOR_INK===0&&G.ink<INK){G.ink++;bonus=" You get one drop of ink back."}}
+  else{r.miss++;r.ok=0;G.missed.add(it.id);G.streak=0;if(G.b5)back5(it.id);else{G.ink--;G.q.splice(Math.min(COMEBACK,G.q.length),0,it.id)};S.no()}
+  store();
+  if($("gap")){const a=it.ans[0];$("gap").innerHTML=`<span class="fix pop">${a===NONE?"&nbsp;–&nbsp;":esc(a)}</span>`}
+  app.querySelector(".hud").outerHTML=hud();
+  const head=good?["Fixed!","Good eye!","Clean line!"][Math.floor(Math.random()*3)]:"Not yet.";
+  const wrong=!good&&it.type!=="pick"&&said?`<p>Your answer: ${esc(said)}</p>`:"";
+  $("fb").innerHTML=`<div class="fb ${good?"good":"miss"}"><h3>${head}${bonus}</h3>${G.b5?`<p class="ar">${good?"إجابة صحيحة.":"ليست صحيحة بعد. سترى السؤال مرة أخرى."}</p>`:""}${it.say?`<p>You heard: ${esc(it.say)}</p>`:""}${wrong}<p class="full">${fixed(it,true)}</p><p>${esc(it.en)}</p><p class="ar">${esc(it.ar)}</p><button class="go" id="next">${!G.b5&&G.ink<=0?"See what happened":G.q.length?(G.b5?"Next":"Next sentence"):G.b5?"See my result":"See my page"}</button></div>`;
+  $("next").onclick=()=>!G.b5&&G.ink<=0?dry():G.q.length?ask():G.b5?end5():end();
+  $("next").focus({preventScroll:true});$("next").scrollIntoView({block:"nearest"})}
+const list=ids=>`<ul class="clean">${ids.map(i=>`<li>${fixed(byId[i],true)}</li>`).join("")}</ul>`;
+function dry(){const m=[...G.missed],c=G.cat,all=G.all;
+  app.innerHTML=topBar(true)+`<main class="paper"><div class="stamp">Out of ink</div><h2>You fixed ${G.done.length} of ${G.n}</h2><p>Read these sentences once. They come first when you try again.</p>${list(m)}<div class="row"><button class="go" id="re">Fill the pen and try again</button><button class="ghost" id="hm">Choose another page</button></div></main>`;
+  wireTop();$("hm").onclick=home;$("re").onclick=()=>{places=[];const q=shuffle(m).concat(shuffle(all.filter(i=>!m.includes(i))));G={cat:c,q,all,n:q.length,done:[],missed:new Set(),ink:INK,streak:0};ask()};scrollTo(0,0)}
+function end(){const f=G.n-G.missed.size,c=G.cat;if(c!=="mix"){save.best[c]=Math.max(save.best[c]||0,f);store()}S.end();
+  app.innerHTML=topBar(true)+`<main class="paper"><div class="stamp ok">Clean page</div><h2>Right on the first try: ${f} of ${G.n}</h2><p>${title(c)}. This is your finished page. Read it aloud once.</p>${list(G.all)}<div class="row"><button class="go" id="mx">${G.missed.size?"Mixed page, my mistakes first":"Start a mixed page"}</button><button class="ghost" id="re">Play this page again</button><button class="ghost" id="hm">All pages</button></div></main>`;
+  wireTop();$("mx").onclick=()=>start("mix");$("re").onclick=()=>start(c);$("hm").onclick=home;scrollTo(0,0)}
+addEventListener("keydown",e=>{if(!G||G.over||e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;const b=document.querySelectorAll(".opts .opt")[+e.key-1];if(e.key>="1"&&e.key<="4"&&b)b.click()});
+home();
+</script>
+</body>
+</html>
