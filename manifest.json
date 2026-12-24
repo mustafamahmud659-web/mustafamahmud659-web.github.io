@@ -1,1 +1,1 @@
-{"background_color":"#312e81","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"name":"Français — The Voyage to the TCF Castle","scope":".","short_name":"Français","start_url":".","theme_color":"#4f46e5"}
+{"background_color": "#312e81", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "name": "TCF Castle", "scope": "/", "short_name": "TCF Castle", "start_url": "/", "theme_color": "#4f46e5", "id": "/"}
