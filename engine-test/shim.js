@@ -5,7 +5,8 @@
   var B = window.__B64 || {};
   function keyFor(url) {
     if (typeof url !== 'string') return null;
-    for (var k in B) { if (url.endsWith(k)) return k; }
+    var u = url.split('?')[0];
+    for (var k in B) { if (u.endsWith(k)) return k; }
     return null;
   }
   function bytes(b64) {
