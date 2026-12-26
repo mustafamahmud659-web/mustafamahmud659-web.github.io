@@ -467,7 +467,7 @@ function soundDates(){
  return true;
 }
 // a sound can be asked only when it is new or its day has come, and one per round
-const canAsk=i=>(!isSound(i)||!isSeen(i)||isDue(i))&&!(i.kind==='p'&&/spelling is right/.test(i.prompt||'')&&typeof CONTENT!=='undefined'&&CONTENT[i.ci]&&CONTENT[i.ci].level==='A1.1');
+const canAsk=i=>(!isSound(i)||!isSeen(i)||isDue(i))&&!(i.kind==='p'&&/spelling is right/.test(i.prompt||'')&&typeof CONTENT!=='undefined'&&CONTENT[i.ci]&&(CONTENT[i.ci].level==='A1.1'||/Land 1/.test(CONTENT[i.ci].level||'')));
 function oneSound(list){let n=0;return list.filter(i=>!isSound(i)||n++<1)}
 function dueItems(){return ITEMS.filter(isDue).sort((a,b)=>(isWeak(b)-isWeak(a))||(S.items[a.id].due<S.items[b.id].due?-1:S.items[a.id].due>S.items[b.id].due?1:0))}
 // first time only: give a date to everything already learned, 15 a day, oldest first
@@ -642,10 +642,10 @@ function chooseFormat(it,used){
  const r=S.items[it.id]||{f:[]};
  if(it.kind==='p')return 'pick';
  let opts;
- if(it.kind==='s'){const FIRSTS=typeof CONTENT!=='undefined'&&CONTENT[it.ci]&&CONTENT[it.ci].level==='A1.1';opts=FIRSTS?['build']:['build','gap'];if(!FIRSTS&&it.fr.split(' ').length>7)opts=['gap']}
+ if(it.kind==='s'){const FIRSTS=typeof CONTENT!=='undefined'&&CONTENT[it.ci]&&(CONTENT[it.ci].level==='A1.1'||/Land 1/.test(CONTENT[it.ci].level||''));opts=FIRSTS?['build']:['build','gap'];if(!FIRSTS&&it.fr.split(' ').length>7)opts=['gap']}
  else{
   if(!isSeen(it))return Math.random()<.5?'meaning':'listen';
-  const multi=it.fr.split(' ').length>=3;const FIRST=typeof CONTENT!=='undefined'&&CONTENT[it.ci]&&CONTENT[it.ci].level==='A1.1';const R=['meaning','listen'].concat(!multi&&accentable(it.fr)&&!FIRST?['accent']:[]),P=FIRST?['meaning','listen']:(multi?['build']:['type','dict']);
+  const multi=it.fr.split(' ').length>=3;const FIRST=typeof CONTENT!=='undefined'&&CONTENT[it.ci]&&(CONTENT[it.ci].level==='A1.1'||/Land 1/.test(CONTENT[it.ci].level||''));const R=['meaning','listen'].concat(!multi&&accentable(it.fr)&&!FIRST?['accent']:[]),P=FIRST?['meaning','listen']:(multi?['build']:['type','dict']);
   if(!r.f.includes('P'))opts=P;else if(!r.f.includes('R'))opts=R;else opts=R.concat(P,P);
  }
  const fresh=opts.filter(o=>!used.includes(o));return shuf(fresh.length?fresh:opts)[0];
