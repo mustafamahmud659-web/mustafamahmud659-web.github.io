@@ -642,7 +642,7 @@ function chooseFormat(it,used){
  const r=S.items[it.id]||{f:[]};
  if(it.kind==='p')return 'pick';
  let opts;
- if(it.kind==='s'){opts=['build','gap'];if(it.fr.split(' ').length>7)opts=['gap']}
+ if(it.kind==='s'){const FIRSTS=typeof CONTENT!=='undefined'&&CONTENT[it.ci]&&CONTENT[it.ci].level==='A1.1';opts=FIRSTS?['build']:['build','gap'];if(!FIRSTS&&it.fr.split(' ').length>7)opts=['gap']}
  else{
   if(!isSeen(it))return Math.random()<.5?'meaning':'listen';
   const multi=it.fr.split(' ').length>=3;const FIRST=typeof CONTENT!=='undefined'&&CONTENT[it.ci]&&CONTENT[it.ci].level==='A1.1';const R=['meaning','listen'].concat(!multi&&accentable(it.fr)&&!FIRST?['accent']:[]),P=FIRST?['meaning','listen']:(multi?['build']:['type','dict']);
