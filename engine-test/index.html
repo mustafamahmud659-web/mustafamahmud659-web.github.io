@@ -34,4 +34,14 @@
 <aside id="panel" hidden><header><button class="pill" id="undo" data-t="undo"></button><input id="q" type="search" autocomplete="off"><button class="pill" id="px" data-t="close"></button></header><div id="list"></div><h2 data-t="settings"></h2>
 <button class="opt" data-opt="free"><span data-t="free2"></span><em></em></button><button class="opt" data-opt="vig"><span data-t="vig"></span><em></em></button><button class="opt" data-opt="snap"><span data-t="snap"></span><em></em></button><button class="opt" data-opt="fade"><span data-t="fade"></span><em></em></button><button class="opt" data-opt="left"><span data-t="left"></span><em></em></button><button class="opt" data-opt="sound"><span data-t="snd"></span><em></em></button><button class="opt" data-opt="fps"><span data-t="fps"></span><em></em></button>
 <div class="row"><button class="pill xr" data-t="xr"></button><button class="pill" id="change" data-t="change"></button><button class="pill lng" data-t="lang"></button></div><h2 data-t="data"></h2><p data-t="src"></p></aside>
-<script src="assets-b64-1.js"></script><script src="assets-b64-2.js"></script><script src="assets-b64-3.js"></script><script src="assets-b64-4.js"></script><script src="shim.js"></script><script type="module" src="app.js?v=127"></script></body></html>
+<script src="assets-b64-1.js"></script><script src="assets-b64-2.js"></script><script src="shim.js"></script><script>
+// Bro patch 2026-12-26: never leave audio running in the background.
+window.__ACs=[];
+(function(){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+function W(){var c=new AC();window.__ACs.push(c);return c;}
+W.prototype=AC.prototype;window.AudioContext=W;
+function off(){window.__ACs.forEach(function(c){if(c.state==='running')c.suspend();});}
+document.addEventListener('visibilitychange',function(){if(document.hidden)off();});
+window.addEventListener('pagehide',off);})();
+</script>
+<script type="module" src="app.js?v=127"></script></body></html>
