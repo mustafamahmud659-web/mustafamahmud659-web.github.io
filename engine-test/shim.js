@@ -19,14 +19,21 @@
   function bodyBytes() {
     if (!bodyPromise) {
       bodyPromise = Promise.all([
-        origFetch('body64-1.txt').then(function (r) { return r.text(); }),
-        origFetch('body64-2.txt').then(function (r) { return r.text(); })
+        origFetch('body64-1.txt?v=300').then(function (r) { return r.text(); }),
+        origFetch('body64-2.txt?v=300').then(function (r) { return r.text(); }),
+        origFetch('body64-3.txt?v=300').then(function (r) { return r.text(); })
       ]).then(function (parts) { return bytes(parts.join('')); });
     }
     return bodyPromise;
   }
+  var HI2 = { 'hi/moon.txt': ['hi/moon-1.txt', 'hi/moon-2.txt'], 'hi/mercury.txt': ['hi/mercury-1.txt', 'hi/mercury-2.txt'] };
   window.fetch = function (input, init) {
     var url = (typeof input === 'string') ? input : (input && input.url) || '';
+    var hiParts = (typeof url === 'string') ? HI2[url.split('?')[0]] : null;
+    if (hiParts) {
+      return Promise.all(hiParts.map(function (p) { return origFetch(p + '?v=300').then(function (r) { return r.text(); }); }))
+        .then(function (parts) { return new Response(parts.join(''), { status: 200, headers: { 'Content-Type': 'text/plain' } }); });
+    }
     if (typeof url === 'string' && url.indexOf('data/body.bin') !== -1) {
       return bodyBytes().then(function (b) {
         return new Response(b.buffer, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
