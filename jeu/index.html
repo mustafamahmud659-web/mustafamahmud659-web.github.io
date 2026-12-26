@@ -467,7 +467,7 @@ function soundDates(){
  return true;
 }
 // a sound can be asked only when it is new or its day has come, and one per round
-const canAsk=i=>!isSound(i)||!isSeen(i)||isDue(i);
+const canAsk=i=>(!isSound(i)||!isSeen(i)||isDue(i))&&!(i.kind==='p'&&/spelling is right/.test(i.prompt||'')&&typeof CONTENT!=='undefined'&&CONTENT[i.ci]&&CONTENT[i.ci].level==='A1.1');
 function oneSound(list){let n=0;return list.filter(i=>!isSound(i)||n++<1)}
 function dueItems(){return ITEMS.filter(isDue).sort((a,b)=>(isWeak(b)-isWeak(a))||(S.items[a.id].due<S.items[b.id].due?-1:S.items[a.id].due>S.items[b.id].due?1:0))}
 // first time only: give a date to everything already learned, 15 a day, oldest first
@@ -645,7 +645,7 @@ function chooseFormat(it,used){
  if(it.kind==='s'){opts=['build','gap'];if(it.fr.split(' ').length>7)opts=['gap']}
  else{
   if(!isSeen(it))return Math.random()<.5?'meaning':'listen';
-  const multi=it.fr.split(' ').length>=3;const R=['meaning','listen'].concat(!multi&&accentable(it.fr)?['accent']:[]),P=multi?['build']:['type','dict'];
+  const multi=it.fr.split(' ').length>=3;const FIRST=typeof CONTENT!=='undefined'&&CONTENT[it.ci]&&CONTENT[it.ci].level==='A1.1';const R=['meaning','listen'].concat(!multi&&accentable(it.fr)&&!FIRST?['accent']:[]),P=FIRST?['meaning','listen']:(multi?['build']:['type','dict']);
   if(!r.f.includes('P'))opts=P;else if(!r.f.includes('R'))opts=R;else opts=R.concat(P,P);
  }
  const fresh=opts.filter(o=>!used.includes(o));return shuf(fresh.length?fresh:opts)[0];
@@ -734,6 +734,7 @@ function render2(){
  $('#quit').onclick=()=>{if(G.log.length>0)endGame();else{G=null;render('home')}};
  $('#skip').onclick=()=>{G.locked=false;G.i++;render2()};
  ({meaning:qMeaning,listen:qListen,accent:qAccent,pick:qPick,type:qType,dict:qDict,build:qBuild,gap:qGap})[f](it);
+ const isSpellQ=f==='type'||f==='dict'||f==='accent'||(f==='pick'&&/spelling is right/.test(it.prompt||''));if(isSpellQ){const sb=document.createElement('button');sb.className='btn purple';sb.style.cssText='width:100%;margin-top:14px';sb.textContent='Skip this one \u23ed';sb.onclick=()=>{G.locked=false;G.i++;render2()};const qq=$('#q');if(qq)qq.append(sb)}
  const sp=$('#sp');if(sp){shadowCleanup();const t=f==='pick'?it.audio:it.fr;const row=document.createElement('div');row.className='sprow';sp.before(row);row.append(sp,slowBtn(t),shadowBtn(t))}
 }
 function slowBtn(t){const b=document.createElement('button');b.className='speak sm slow';b.textContent='🐢';b.setAttribute('aria-label','Play slowly');b.onclick=()=>say(t,true);return b}
