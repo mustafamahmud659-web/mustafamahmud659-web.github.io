@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World History II — Midterm Assessment</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F3EEE3; color: #2B2118;
+         min-height: 100vh; display: flex; justify-content: center; padding: 18px 12px 40px; }
+  .card { background: #FFFDF8; width: 100%; max-width: 640px; border: 1.5px solid #D9C29A;
+          border-radius: 16px; padding: 26px 22px; box-shadow: 0 4px 18px rgba(126,43,29,.08); height: fit-content; }
+  h1 { color: #7E2B1D; font-size: 26px; text-align: center; margin-bottom: 4px; }
+  .sub { text-align: center; color: #8A6D3B; font-size: 15px; margin-bottom: 18px; }
+  .rules { background: #FCF7EE; border: 1px solid #E4D5B5; border-radius: 10px; padding: 14px 16px;
+           font-size: 16px; line-height: 1.7; margin-bottom: 18px; }
+  label { font-size: 15px; color: #8A6D3B; display: block; margin-bottom: 6px; }
+  input[type=text] { width: 100%; font-size: 18px; padding: 12px; border: 1.5px solid #D9C29A;
+                     border-radius: 10px; margin-bottom: 18px; background: #fff; }
+  .btn { display: block; width: 100%; background: #7E2B1D; color: #FFF6E8; border: none; cursor: pointer;
+         font-size: 19px; font-weight: bold; padding: 15px; border-radius: 12px; transition: transform .08s, opacity .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .progress-wrap { background: #EDE4CF; border-radius: 8px; height: 12px; overflow: hidden; margin-bottom: 8px; }
+  .progress-bar { background: #B98A2F; height: 100%; width: 0%; transition: width .35s ease; }
+  .qcount { font-size: 14px; color: #8A6D3B; margin-bottom: 4px; }
+  .qsec { font-size: 13px; color: #B98A2F; font-weight: bold; letter-spacing: .4px; margin-bottom: 10px; }
+  .qtext { font-size: 21px; font-weight: bold; line-height: 1.45; margin-bottom: 18px; }
+  .choice { display: block; width: 100%; text-align: left; background: #fff; border: 1.8px solid #D9C29A;
+            border-radius: 12px; padding: 15px 16px; font-size: 18px; line-height: 1.4; margin-bottom: 11px;
+            cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
+  .choice:active { transform: scale(.98); }
+  .choice.selected { border-color: #7E2B1D; background: #FDEEE7; font-weight: bold; }
+  .score-big { text-align: center; font-size: 58px; font-weight: bold; color: #7E2B1D; margin: 8px 0 0; }
+  .score-pct { text-align: center; font-size: 24px; color: #B98A2F; font-weight: bold; margin-bottom: 10px; }
+  .verdict { text-align: center; font-size: 20px; font-weight: bold; padding: 13px; border-radius: 10px; margin-bottom: 18px; }
+  .v-good { background: #E4F3E2; color: #1E6B2E; }
+  .v-mid  { background: #FDF3D0; color: #8A6D3B; }
+  .v-low  { background: #FBE4E4; color: #8E2323; }
+  .sec-row { margin-bottom: 12px; }
+  .sec-row .sec-name { font-size: 15px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .sec-bar-wrap { background: #EDE4CF; border-radius: 7px; height: 11px; overflow: hidden; }
+  .sec-bar { height: 100%; background: #7E2B1D; }
+  .meta { text-align: center; color: #8A6D3B; font-size: 14px; margin-bottom: 14px; line-height: 1.6; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- START -->
+  <div id="start-screen">
+    <h1>World History II</h1>
+    <div class="sub">Midterm Assessment — Imperialism &amp; World War I</div>
+    <div class="rules">
+      📋 <b>30 questions.</b> This is a test, not practice.<br>
+      • You get <b>one chance</b> for each question.<br>
+      • You <b>cannot go back</b> and you will <b>not see the correct answers</b>.<br>
+      • Your final result appears at the end.
+    </div>
+    <label>Student name</label>
+    <input type="text" id="student-name" value="Fares AlMutairi">
+    <button class="btn" id="start-btn">Start the Test</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="qcount" id="qcount"></div>
+    <div class="qsec" id="qsec"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="choices"></div>
+    <button class="btn" id="next-btn" disabled>Next Question</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="hidden">
+    <h1>Test Result</h1>
+    <div class="sub">World History II — Midterm Assessment</div>
+    <div class="meta" id="result-meta"></div>
+    <div class="score-big" id="score-big"></div>
+    <div class="score-pct" id="score-pct"></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="sections"></div>
+    <div class="meta" style="margin-top:16px">📸 Take a screenshot of this result and send it to your teacher.</div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+ {s:"Imperialism", q:"What is imperialism?", c:["A country building schools in its own cities","A powerful country taking control of another country or territory","Countries trading goods peacefully","A country leaving its colonies"], a:1},
+ {s:"Imperialism", q:"Why did European countries want colonies for economic reasons?", c:["To give away their factories","To reduce trade with other countries","To get raw materials and new markets for their goods","To close their ports"], a:2},
+ {s:"Imperialism", q:"What was the Scramble for Africa?", c:["The competition among European countries to take control of African territory","A war between African countries only","African leaders meeting to divide Europe","A race to build railways in Europe"], a:0},
+ {s:"Imperialism", q:"What happened at the Berlin Conference (1884–1885)?", c:["African leaders divided Europe between them","Russia declared war on Germany","Germany surrendered to France","European leaders made rules for claiming African land, with no Africans present"], a:3},
+ {s:"MAIN Causes", q:"In the MAIN causes of World War I, what does the letter A stand for?", c:["Artillery","Alliances","Assassination","Armies"], a:1},
+ {s:"MAIN Causes", q:"What is nationalism?", c:["Extreme pride and loyalty toward one's own country","A system of trenches","A type of submarine","An agreement between allies"], a:0},
+ {s:"Alliances", q:"Which countries were in the Triple Entente?", c:["Germany, Austria-Hungary and Italy","Britain, Serbia and Belgium","France, Italy and Russia","Britain, France and Russia"], a:3},
+ {s:"Alliances", q:"What did Italy do in 1915?", c:["It declared war on Serbia","It built the first tank","It left the Triple Alliance and joined the opposing side","It hosted the Berlin Conference"], a:2},
+ {s:"Assassination & July Crisis", q:"Who assassinated Archduke Franz Ferdinand?", c:["Gavrilo Princip","A German general","A British soldier","The Kaiser"], a:0},
+ {s:"Assassination & July Crisis", q:"Where was Franz Ferdinand assassinated?", c:["In Berlin","In Sarajevo","In Paris","In London"], a:1},
+ {s:"Assassination & July Crisis", q:"What did Austria-Hungary send to Serbia after the assassination?", c:["A peace treaty","A trade agreement","An invitation to Berlin","An ultimatum with harsh demands"], a:3},
+ {s:"Assassination & July Crisis", q:"What was the July Crisis?", c:["A battle fought in trenches","A meeting about colonies in Africa","The tense period after the assassination when decisions led to war","Germany's plan to attack France"], a:2},
+ {s:"Schlieffen Plan & Marne", q:"What was the main idea of the Schlieffen Plan?", c:["Attack Russia first, then Belgium","Defeat France quickly, then face Russia","Use submarines to starve Britain","Wait for Italy to attack France"], a:1},
+ {s:"Schlieffen Plan & Marne", q:"Why did Britain enter the war?", c:["France invaded Belgium","Russia attacked London","Serbia asked Britain for money","Germany invaded neutral Belgium"], a:3},
+ {s:"Schlieffen Plan & Marne", q:"What happened at the First Battle of the Marne?", c:["French and British forces stopped the German advance","Germany captured Paris","Russia defeated Austria-Hungary","The first tanks were used"], a:0},
+ {s:"Trenches & New Weapons", q:"What does stalemate mean?", c:["A quick and easy victory","A new type of weapon","A situation where neither side can make progress or win","A meeting of generals"], a:2},
+ {s:"Trenches & New Weapons", q:"What was the land between the two lines of trenches called?", c:["The Western Front Office","The Berlin Zone","The Safety Land","No Man's Land"], a:3},
+ {s:"Trenches & New Weapons", q:"Which weapon was first introduced by the British in 1916?", c:["The machine gun","The tank","The submarine","Poison gas"], a:1},
+ {s:"Trenches & New Weapons", q:"What were German submarines (U-boats) mainly used for?", c:["Carrying soldiers to France","Watching enemy planes","Attacking enemy supply and commercial ships","Building trenches under the sea"], a:2},
+ {s:"Trenches & New Weapons", q:"Why did trench warfare create a stalemate?", c:["New weapons made defence stronger than attack","Soldiers refused to fight","There was not enough land in Europe","The weather stopped all battles"], a:0},
+ {s:"Imperialism", q:"Which event happened first?", c:["The First Battle of the Marne","The assassination in Sarajevo","The Berlin Conference","The first use of tanks"], a:2},
+ {s:"Schlieffen Plan & Marne", q:"Which country was neutral, but Germany marched through it?", c:["Belgium","Serbia","Russia","Italy"], a:0},
+ {s:"MAIN Causes", q:"What is militarism?", c:["Extreme pride in your country","An agreement between allies","Competition for colonies","Building bigger armies and navies, and spending more on the military"], a:3},
+ {s:"Assassination & July Crisis", q:"Why did Serbian nationalists want Bosnia to be free?", c:["Bosnia wanted to join Germany","Austria-Hungary ruled many Slavic people living in Bosnia","France controlled Bosnia","Russia promised Bosnia money"], a:1},
+ {s:"Assassination & July Crisis", q:"What did Russia do to support Serbia?", c:["It invaded Belgium","It signed the Berlin treaty","It mobilized its army","It sent submarines to Britain"], a:2},
+ {s:"Trenches & New Weapons", q:"Which weapon attacked ships without warning in unrestricted submarine warfare?", c:["U-boats","Tanks","Aircraft","Machine guns"], a:0},
+ {s:"Trenches & New Weapons", q:"What was poison gas used for?", c:["To build trenches faster","To injure, blind or kill enemy soldiers","To carry messages","To stop tanks"], a:1},
+ {s:"Schlieffen Plan & Marne", q:"Why did the Schlieffen Plan need speed?", c:["Germany wanted to reach Africa first","France had more colonies","Belgium asked Germany to hurry","Russia was slow to mobilize, so Germany wanted to finish France before Russia was ready"], a:3},
+ {s:"Assassination & July Crisis", q:"What is the best definition of an ultimatum?", c:["A final list of demands — accept them or face war","A peace celebration","A type of trench","A secret weapon"], a:0},
+ {s:"Schlieffen Plan & Marne", q:"What was the main result of the Battle of the Marne?", c:["Germany captured Paris","The war ended in 1914","The quick war became a long war of trenches and stalemate","Italy joined the Triple Alliance"], a:2}
+];
+
+let idx = 0, score = 0, selected = -1;
+const secTotals = {}, secCorrect = {};
+QUESTIONS.forEach(q => { secTotals[q.s] = (secTotals[q.s]||0)+1; });
+
+const $ = id => document.getElementById(id);
+
+$('start-btn').onclick = () => {
+  $('start-screen').classList.add('hidden');
+  $('quiz-screen').classList.remove('hidden');
+  showQuestion();
+};
+
+function showQuestion() {
+  const q = QUESTIONS[idx];
+  selected = -1;
+  $('next-btn').disabled = true;
+  $('next-btn').textContent = (idx === QUESTIONS.length-1) ? 'Finish — See My Result' : 'Next Question';
+  $('progress-bar').style.width = (idx / QUESTIONS.length * 100) + '%';
+  $('qcount').textContent = 'Question ' + (idx+1) + ' of ' + QUESTIONS.length;
+  $('qsec').textContent = q.s.toUpperCase();
+  $('qtext').textContent = q.q;
+  const box = $('choices'); box.innerHTML = '';
+  q.c.forEach((text, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = 'ABCD'[i] + ')  ' + text;
+    b.onclick = () => {
+      selected = i;
+      box.querySelectorAll('.choice').forEach(el => el.classList.remove('selected'));
+      b.classList.add('selected');
+      $('next-btn').disabled = false;
+    };
+    box.appendChild(b);
+  });
+}
+
+$('next-btn').onclick = () => {
+  if (selected < 0) return;
+  const q = QUESTIONS[idx];
+  if (selected === q.a) { score++; secCorrect[q.s] = (secCorrect[q.s]||0)+1; }
+  idx++;
+  if (idx < QUESTIONS.length) { showQuestion(); } else { showResult(); }
+};
+
+function showResult() {
+  $('quiz-screen').classList.add('hidden');
+  $('result-screen').classList.remove('hidden');
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  $('result-meta').innerHTML = 'Student: <b>' + $('student-name').value.replace(/</g,'') + '</b><br>' +
+    new Date().toLocaleString('en-GB');
+  $('score-big').textContent = score + ' / ' + QUESTIONS.length;
+  $('score-pct').textContent = pct + '%';
+  const v = $('verdict');
+  if (pct >= 85)      { v.textContent = '✅ Excellent — you studied very well.'; v.className = 'verdict v-good'; }
+  else if (pct >= 70) { v.textContent = '✅ Good — you studied, with a few small gaps.'; v.className = 'verdict v-good'; }
+  else if (pct >= 50) { v.textContent = '⚠️ Partial — you studied some parts only. Study the weak sections again.'; v.className = 'verdict v-mid'; }
+  else                { v.textContent = '❌ Not enough — you need to study the guide again.'; v.className = 'verdict v-low'; }
+  const wrap = $('sections'); wrap.innerHTML = '';
+  Object.keys(secTotals).forEach(name => {
+    const t = secTotals[name], c = secCorrect[name] || 0, p = Math.round(c/t*100);
+    const row = document.createElement('div'); row.className = 'sec-row';
+    row.innerHTML = '<div class="sec-name"><span>' + name + '</span><b>' + c + ' / ' + t + '</b></div>' +
+      '<div class="sec-bar-wrap"><div class="sec-bar" style="width:' + p + '%"></div></div>';
+    wrap.appendChild(row);
+  });
+}
+</script>
+</body>
+</html>
