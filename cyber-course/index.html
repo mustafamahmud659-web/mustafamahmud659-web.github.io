@@ -207,6 +207,11 @@ details.sources li{margin:5px 0;font-size:.88rem;word-break:break-all}
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fulllink{margin-top:22px;text-align:center}
 .fulllink a{color:var(--muted);font-weight:600}
+
+.synccard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0 4px;box-shadow:var(--shadow)}
+.synccard h3{margin:0 0 6px;font-size:1.05rem}
+.synccard .pbtn{margin-top:8px;margin-inline-end:8px}
+.syncmsg{color:var(--muted);margin:4px 0 6px}
 </style>
 </head>
 <body>
@@ -215,9 +220,16 @@ details.sources li{margin:5px 0;font-size:.88rem;word-break:break-all}
 <script>
 const DATA = JSON.parse(document.getElementById('course-data').textContent);
 const KEY = 'cyberCoursePlayerV1';
-let state = {done:{}, last:null};
+let state = {done:{}, last:null, t:0};
 try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.done) state = s; }catch(e){}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+if(!state.t) state.t = 0;
+let _sig = JSON.stringify({d:state.done, l:state.last});
+function save(){
+  const sig = JSON.stringify({d:state.done, l:state.last});
+  if(sig !== _sig){ state.t = Date.now(); _sig = sig; }
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  if(window.CloudSync){ try{ CloudSync.changed(); }catch(e){} }
+}
 const app = document.getElementById('app');
 const total = DATA.order.length;
 function doneCount(){ return DATA.order.filter(id => state.done[id]).length; }
@@ -234,6 +246,7 @@ function renderHome(){
     const L = DATA.lessons[state.last];
     h += '<p style="margin-top:14px"><a class="pbtn" href="#/lesson/' + L.id + '">▶ كمّل من حيث وقفت: درس ' + L.num + ' — ' + esc(L.title) + '</a></p>';
   }
+  h += '<div class="synccard" id="syncCard" hidden></div>';
   h += '<div class="sgrid">';
   DATA.stages.forEach(function(st, si){
     const d = stageDone(si);
@@ -247,6 +260,8 @@ function renderHome(){
   app.querySelectorAll('[data-stage]').forEach(function(b){
     b.addEventListener('click', function(){ location.hash = '#/stage/' + b.getAttribute('data-stage'); });
   });
+  const sc = document.getElementById('syncCard');
+  if(sc && window.CloudSync){ sc.hidden = false; CloudSync.card(sc); }
   window.scrollTo(0,0);
 }
 
@@ -316,5 +331,40 @@ function route(){
 window.addEventListener('hashchange', route);
 route();
 </script>
+
+<script>
+window.SYNC_APP={
+  name:'cyber-course',
+  loaded:function(){ return true; },
+  vol:['t'],
+  ui:{main:'pbtn', ghost:'pbtn ghost', text:'syncmsg'},
+  read:function(){
+    return {done:Object.assign({}, state.done), last:state.last || null, t:state.t || 0};
+  },
+  merge:function(L, O, B){
+    function has(o,k){ return !!(o && o.done && o.done[k]); }
+    var keys = {};
+    [L.done||{}, O.done||{}, (B && B.done)||{}].forEach(function(d){ Object.keys(d).forEach(function(k){ keys[k]=1; }); });
+    var done = {};
+    Object.keys(keys).forEach(function(k){
+      var lv = has(L,k), ov = has(O,k), bv = B ? has(B,k) : null, v;
+      if(lv === ov) v = lv;
+      else if(bv === null) v = true;
+      else v = (lv !== bv) ? lv : ov;
+      if(v) done[k] = 1;
+    });
+    var last = ((O.t||0) > (L.t||0) ? O.last : L.last) || null;
+    return {done:done, last:last, t:Math.max(L.t||0, O.t||0)};
+  },
+  empty:function(){ return !Object.keys(state.done).length && !state.last; },
+  apply:function(v){
+    state = {done:Object.assign({}, (v && v.done) || {}), last:(v && v.last) || null, t:(v && v.t) || 0};
+    save(); route();
+  },
+  changed:function(){ route(); }
+};
+</script>
+<script src="../sync/config.js"></script>
+<script src="../sync/sync.js"></script>
 </body>
 </html>
