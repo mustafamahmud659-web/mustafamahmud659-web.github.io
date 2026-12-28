@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World History II — Practice Quiz 2 (Weak Points)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F3EEE3; color: #2B2118;
+         min-height: 100vh; display: flex; justify-content: center; padding: 18px 12px 40px; }
+  .card { background: #FFFDF8; width: 100%; max-width: 640px; border: 1.5px solid #D9C29A;
+          border-radius: 16px; padding: 26px 22px; box-shadow: 0 4px 18px rgba(126,43,29,.08); height: fit-content; }
+  h1 { color: #7E2B1D; font-size: 25px; text-align: center; margin-bottom: 4px; }
+  .sub { text-align: center; color: #8A6D3B; font-size: 15px; margin-bottom: 18px; }
+  .rules { background: #FCF7EE; border: 1px solid #E4D5B5; border-radius: 10px; padding: 14px 16px;
+           font-size: 16px; line-height: 1.7; margin-bottom: 18px; }
+  .btn { display: block; width: 100%; background: #7E2B1D; color: #FFF6E8; border: none; cursor: pointer;
+         font-size: 19px; font-weight: bold; padding: 15px; border-radius: 12px; transition: transform .08s, opacity .2s; margin-top: 14px; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.alt { background: #B98A2F; }
+  .progress-wrap { background: #EDE4CF; border-radius: 8px; height: 12px; overflow: hidden; margin-bottom: 8px; }
+  .progress-bar { background: #B98A2F; height: 100%; width: 0%; transition: width .35s ease; }
+  .qcount { font-size: 14px; color: #8A6D3B; margin-bottom: 4px; }
+  .qsec { font-size: 13px; color: #B98A2F; font-weight: bold; letter-spacing: .4px; margin-bottom: 10px; }
+  .qtext { font-size: 21px; font-weight: bold; line-height: 1.45; margin-bottom: 18px; }
+  .choice { display: block; width: 100%; text-align: left; background: #fff; border: 1.8px solid #D9C29A;
+            border-radius: 12px; padding: 15px 16px; font-size: 18px; line-height: 1.4; margin-bottom: 11px;
+            cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
+  .choice:active { transform: scale(.98); }
+  .choice.correct { border-color: #1E6B2E; background: #E4F3E2; font-weight: bold; }
+  .choice.wrong { border-color: #B03030; background: #FBE4E4; font-weight: bold; }
+  .choice.locked { cursor: default; opacity: .92; }
+  .feedback { border-radius: 12px; padding: 14px 16px; margin: 6px 0 4px; font-size: 16.5px; line-height: 1.55; }
+  .fb-good { background: #E4F3E2; border: 1.2px solid #7FAE7A; }
+  .fb-bad { background: #FBE4E4; border: 1.2px solid #D89A9A; }
+  .feedback .fh { font-weight: bold; font-size: 18px; margin-bottom: 4px; }
+  .feedback .far { font-family: 'Noto Naskh Arabic','Noto Sans Arabic', serif; direction: rtl; text-align: right;
+                   font-size: 16.5px; line-height: 1.9; color: #3D3125; margin-top: 6px; }
+  .score-big { text-align: center; font-size: 56px; font-weight: bold; color: #7E2B1D; margin: 8px 0 0; }
+  .score-pct { text-align: center; font-size: 24px; color: #B98A2F; font-weight: bold; margin-bottom: 12px; }
+  .verdict { text-align: center; font-size: 19px; font-weight: bold; padding: 13px; border-radius: 10px; margin-bottom: 16px; }
+  .v-good { background: #E4F3E2; color: #1E6B2E; }
+  .v-mid  { background: #FDF3D0; color: #8A6D3B; }
+  .v-low  { background: #FBE4E4; color: #8E2323; }
+  .sec-row { margin-bottom: 12px; }
+  .sec-row .sec-name { font-size: 15px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .sec-bar-wrap { background: #EDE4CF; border-radius: 7px; height: 11px; overflow: hidden; }
+  .sec-bar { height: 100%; background: #7E2B1D; }
+  .review-item { background:#fff; border:1.2px solid #D89A9A; border-radius:10px; padding:11px 14px; margin-bottom:10px; font-size:16px; line-height:1.5; }
+  .review-item .ra { color:#1E6B2E; font-weight:bold; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div id="start-screen">
+    <h1>World History II — Practice Quiz 2</h1>
+    <div class="sub">Focused practice: Alliances • Assassination &amp; July Crisis • Trenches &amp; New Weapons</div>
+    <div class="rules">
+      🎯 <b>25 detailed questions</b> on the sections that need more work.<br>
+      • This quiz is for <b>practice</b>: after each answer, you will see the correction and a short explanation.<br>
+      • At the end, you can practice your wrong questions again.
+    </div>
+    <button class="btn" id="start-btn">Start Practice</button>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="qcount" id="qcount"></div>
+    <div class="qsec" id="qsec"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="choices"></div>
+    <div id="feedback" class="hidden"></div>
+    <button class="btn" id="next-btn" disabled>Choose an answer first</button>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <h1>Practice Result</h1>
+    <div class="sub">World History II — Practice Quiz 2</div>
+    <div class="score-big" id="score-big"></div>
+    <div class="score-pct" id="score-pct"></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="sections"></div>
+    <div id="review-wrap" class="hidden">
+      <div class="qsec" style="margin-top:18px">QUESTIONS TO REVIEW</div>
+      <div id="review-list"></div>
+      <button class="btn alt" id="retry-btn">↻ Practice the wrong ones again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL = [
+ {s:"Alliances", q:"Which alliance group did Germany belong to?", c:["Triple Entente","Triple Alliance","The July Crisis group","Germany had no alliance"], a:1,
+  e:"Germany was a leading member of the Triple Alliance, with Austria-Hungary and Italy.", ar:"كانت Germany عضوًا أساسيًا في Triple Alliance مع Austria-Hungary وItaly."},
+ {s:"Alliances", q:"Which country was a member of the Triple Entente?", c:["Italy","Austria-Hungary","Russia","Germany"], a:2,
+  e:"The Triple Entente was Britain, France and Russia.", ar:"Triple Entente تتكون من Britain وFrance وRussia."},
+ {s:"Alliances", q:"What happened to Italy in 1915?", c:["It left the Triple Alliance and joined the opposing side","It stayed in the Triple Alliance until 1918","It started the war alone","It became a neutral country forever"], a:0,
+  e:"Italy was an original member of the Triple Alliance, but it left and joined the other side in 1915.", ar:"كانت Italy عضوًا أصليًا في Triple Alliance، لكنها تركته وانضمت إلى الجانب الآخر عام 1915."},
+ {s:"Alliances", q:"Why were the alliances so dangerous?", c:["They made armies smaller","They forced countries to stop trading","They ended all competition for colonies","A fight between two countries pulled in their allies one after another, like a chain"], a:3,
+  e:"Alliances linked countries like a chain: one conflict pulled in ally after ally, and a regional crisis became a European war.", ar:"ربطت التحالفات الدول مثل السلسلة: أي صراع يجرّ الحلفاء واحدًا بعد الآخر، فتتحول الأزمة المحلية إلى حرب أوروبية."},
+ {s:"Alliances", q:"When Austria-Hungary went to war with Serbia, which ally supported Austria-Hungary?", c:["Britain","Germany","France","Russia"], a:1,
+  e:"Germany supported its ally Austria-Hungary.", ar:"دعمت Germany حليفتها Austria-Hungary."},
+ {s:"Alliances", q:"Serbia was supported by which great power?", c:["Germany","Italy","Russia","Austria-Hungary"], a:2,
+  e:"Russia moved to support Serbia.", ar:"تحركت Russia لدعم Serbia."},
+
+ {s:"Assassination & July Crisis", q:"Who was Archduke Franz Ferdinand?", c:["The heir to the throne of Austria-Hungary","The king of Serbia","A German general","The leader of Britain"], a:0,
+  e:"He was the heir — the next emperor — of Austria-Hungary.", ar:"كان ولي عهد Austria-Hungary — أي الإمبراطور القادم."},
+ {s:"Assassination & July Crisis", q:"On what date was Franz Ferdinand assassinated?", c:["September 1914","July 28, 1915","August 1916","June 28, 1914"], a:3,
+  e:"He was assassinated on June 28, 1914, in Sarajevo.", ar:"اغتيل في 28 يونيو 1914 في مدينة Sarajevo."},
+ {s:"Assassination & July Crisis", q:"Who was Gavrilo Princip?", c:["An Austrian prince","A Bosnian Serb nationalist","A Russian soldier","A British spy"], a:1,
+  e:"Princip was a Bosnian Serb nationalist who wanted to weaken Austria-Hungary.", ar:"كان Princip قوميًا صربيًا من Bosnia أراد إضعاف Austria-Hungary."},
+ {s:"Assassination & July Crisis", q:"Why did nationalists want Bosnia to be free?", c:["Bosnia wanted to join Germany","France controlled Bosnia","Austria-Hungary ruled many Slavic people there, and nationalists wanted the Slavic lands free or united with Serbia","Russia promised Bosnia money"], a:2,
+  e:"Austria-Hungary ruled many Slavic people. Nationalists wanted Bosnia free, or united with Serbia.", ar:"كانت Austria-Hungary تحكم شعوبًا سلافية كثيرة، وأراد القوميون أن تتحرر Bosnia أو تتحد مع Serbia."},
+ {s:"Assassination & July Crisis", q:"What is an ultimatum?", c:["A final list of demands — accept them, or face the consequences","A peace celebration","A type of trench","A secret new weapon"], a:0,
+  e:"An ultimatum is a final set of demands, with a threat behind it.", ar:"الإنذار الأخير هو قائمة مطالب أخيرة، وخلفها تهديد."},
+ {s:"Assassination & July Crisis", q:"How did Serbia answer Austria-Hungary's ultimatum?", c:["It accepted all the demands","It accepted most of the demands, but not all of them","It declared war on Germany","It ignored the ultimatum completely"], a:1,
+  e:"Serbia accepted most demands, but not all. Austria-Hungary declared war anyway.", ar:"قبلت Serbia معظم المطالب لكن ليس كلها، ومع ذلك أعلنت Austria-Hungary الحرب."},
+ {s:"Assassination & July Crisis", q:"After Austria-Hungary declared war on Serbia, what did Russia do?", c:["It invaded Belgium","It joined the Triple Alliance","It signed a peace treaty with Germany","It mobilized its army to support Serbia"], a:3,
+  e:"Russia mobilized — it got its army ready — to support Serbia.", ar:"حشدت Russia جيشها — أي جهّزته للحرب — لدعم Serbia."},
+ {s:"Assassination & July Crisis", q:"Germany declared war on which two countries?", c:["Serbia and Belgium","Britain and France","Russia and France","Austria-Hungary and Italy"], a:2,
+  e:"Germany declared war on Russia and on France.", ar:"أعلنت Germany الحرب على Russia وعلى France."},
+ {s:"Assassination & July Crisis", q:"Which German action brought Britain into the war?", c:["Germany invaded Belgium, a neutral country","Germany attacked London by sea","Germany sank a Serbian ship","Germany left the Triple Alliance"], a:0,
+  e:"Germany invaded neutral Belgium — that brought Britain into the war.", ar:"غزو Germany لدولة Belgium المحايدة هو ما أدخل Britain إلى الحرب."},
+ {s:"Assassination & July Crisis", q:"Put the chain in order: what happened FIRST after the assassination?", c:["Germany invaded Belgium","Austria-Hungary sent an ultimatum to Serbia","Russia mobilized its army","Britain entered the war"], a:1,
+  e:"First came the ultimatum to Serbia. Then war, then mobilization, then the invasion of Belgium.", ar:"أول خطوة بعد الاغتيال كانت الإنذار الأخير إلى Serbia، ثم الحرب، ثم الحشد، ثم غزو Belgium."},
+
+ {s:"Trenches & New Weapons", q:"What was No Man's Land?", c:["A safe area behind the trenches","The German name for Paris","The empty, dangerous land between the two lines of trenches","A camp for prisoners"], a:2,
+  e:"No Man's Land was the deadly open ground between the enemy trenches.", ar:"No Man's Land هي الأرض الفارغة الخطيرة بين خنادق الطرفين."},
+ {s:"Trenches & New Weapons", q:"Life in the trenches included all of these EXCEPT:", c:["Mud, rats and lice","Disease and poor sanitation","Constant danger from artillery","Comfortable beds and plenty of sleep"], a:3,
+  e:"Trench life meant mud, rats, lice, disease, poor sanitation, and very little food, water or sleep.", ar:"حياة الخنادق كانت طينًا وجرذان وقملًا وأمراضًا ونظافة سيئة، وطعامًا وماءً ونومًا قليلًا."},
+ {s:"Trenches & New Weapons", q:"Why was it almost impossible to attack a trench?", c:["Machine guns, barbed wire and artillery made defence much stronger than attack","The trenches were invisible","Soldiers did not know where the enemy was","There were no weapons in the trenches"], a:0,
+  e:"Defence was stronger than attack: machine guns killed attackers in the open, barbed wire slowed them, and artillery destroyed them.", ar:"كان الدفاع أقوى من الهجوم: الرشاشات تقتل المهاجمين في الأرض المفتوحة، والأسلاك الشائكة تبطئهم، والمدفعية تدمرهم."},
+ {s:"Trenches & New Weapons", q:"Which two poison gases were used in the war?", c:["Oxygen and carbon","Chlorine and mustard gas","Smoke and steam","Nitrogen and helium"], a:1,
+  e:"The most famous poison gases were chlorine and mustard gas.", ar:"أشهر غازين سامين هما chlorine وmustard gas."},
+ {s:"Trenches & New Weapons", q:"How did soldiers protect themselves from poison gas?", c:["They ran to the sea","They used bigger helmets","They stopped breathing","They wore gas masks"], a:3,
+  e:"Soldiers wore gas masks to protect themselves from poison gas.", ar:"لبس الجنود أقنعة الغاز لحماية أنفسهم من الغاز السام."},
+ {s:"Trenches & New Weapons", q:"What is true about the first tanks (1916)?", c:["They were very fast and never failed","They were used first by Germany","They were slow and often broke down","They could fly over trenches"], a:2,
+  e:"The British first used tanks in 1916. Early tanks could cross trenches and wire, but they were slow and often broke down.", ar:"استخدم البريطانيون الدبابات أول مرة عام 1916. وكانت الدبابات الأولى تعبر الخنادق والأسلاك، لكنها بطيئة وكثيرًا ما تتعطل."},
+ {s:"Trenches & New Weapons", q:"What was the FIRST job of aircraft in the war?", c:["Reconnaissance — watching and photographing the enemy","Bombing cities","Carrying tanks","Fighting submarines"], a:0,
+  e:"Planes were first used for reconnaissance. Bombing and air combat came later.", ar:"استُخدمت الطائرات أولًا للاستطلاع — مراقبة العدو وتصويره. وجاء القصف والقتال الجوي بعد ذلك."},
+ {s:"Trenches & New Weapons", q:"What does 'unrestricted submarine warfare' mean?", c:["Submarines only carried food","Attacking ships without warning, to cut off supplies to Britain","Submarines stayed in port","Attacking only warships, with a warning first"], a:1,
+  e:"Germany's U-boats attacked ships without warning, targeting supply and commercial ships, to starve Britain.", ar:"كانت غواصات U-boats الألمانية تهاجم السفن دون تحذير، وتستهدف سفن الإمداد والتجارة، لتجويع Britain."},
+ {s:"Trenches & New Weapons", q:"What is heavy artillery?", c:["A fast type of tank","A new kind of gas mask","A machine gun on a plane","Very large guns firing explosive shells over long distances"], a:3,
+  e:"Heavy artillery destroyed trenches and positions and caused enormous casualties.", ar:"المدفعية الثقيلة مدافع ضخمة تطلق قذائف متفجرة لمسافات طويلة، ودمرت الخنادق وسببت خسائر بشرية هائلة."}
+];
+
+let pool = ALL.slice(), idx = 0, score = 0, answered = false, wrongList = [];
+const $ = id => document.getElementById(id);
+
+$('start-btn').onclick = () => {
+  $('start-screen').classList.add('hidden');
+  $('quiz-screen').classList.remove('hidden');
+  showQuestion();
+};
+
+function showQuestion() {
+  const q = pool[idx]; answered = false;
+  $('progress-bar').style.width = (idx / pool.length * 100) + '%';
+  $('qcount').textContent = 'Question ' + (idx+1) + ' of ' + pool.length + '   •   Score: ' + score;
+  $('qsec').textContent = q.s.toUpperCase();
+  $('qtext').textContent = q.q;
+  $('feedback').classList.add('hidden');
+  const nb = $('next-btn'); nb.disabled = true; nb.textContent = 'Choose an answer first';
+  const box = $('choices'); box.innerHTML = '';
+  q.c.forEach((text, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = 'ABCD'[i] + ')  ' + text;
+    b.onclick = () => answer(i, b, box);
+    box.appendChild(b);
+  });
+}
+
+function answer(i, btn, box) {
+  if (answered) return; answered = true;
+  const q = pool[idx];
+  const buttons = box.querySelectorAll('.choice');
+  buttons.forEach(b => b.classList.add('locked'));
+  buttons[q.a].classList.add('correct');
+  const fb = $('feedback');
+  if (i === q.a) {
+    score++;
+    fb.className = 'feedback fb-good';
+    fb.innerHTML = '<div class="fh">✅ Correct!</div><div>' + q.e + '</div><div class="far">' + q.ar + '</div>';
+  } else {
+    btn.classList.add('wrong');
+    wrongList.push(q);
+    fb.className = 'feedback fb-bad';
+    fb.innerHTML = '<div class="fh">❌ Not correct. The right answer is: ' + 'ABCD'[q.a] + ')</div><div>' + q.e + '</div><div class="far">' + q.ar + '</div>';
+  }
+  fb.classList.remove('hidden');
+  const nb = $('next-btn'); nb.disabled = false;
+  nb.textContent = (idx === pool.length-1) ? 'Finish — See My Result' : 'Next Question';
+}
+
+$('next-btn').onclick = () => {
+  if (!answered) return;
+  idx++;
+  if (idx < pool.length) { showQuestion(); } else { showResult(); }
+};
+
+function showResult() {
+  $('quiz-screen').classList.add('hidden');
+  $('result-screen').classList.remove('hidden');
+  const total = pool.length, pct = Math.round(score / total * 100);
+  $('score-big').textContent = score + ' / ' + total;
+  $('score-pct').textContent = pct + '%';
+  const v = $('verdict');
+  if (pct >= 85)      { v.textContent = '✅ Excellent — the weak points are fixed.'; v.className = 'verdict v-good'; }
+  else if (pct >= 65) { v.textContent = '✅ Better — a few points still need work.'; v.className = 'verdict v-good'; }
+  else if (pct >= 45) { v.textContent = '⚠️ Still weak — review the corrections below with your teacher.'; v.className = 'verdict v-mid'; }
+  else                { v.textContent = '❌ Go back to the guide sections and study them again.'; v.className = 'verdict v-low'; }
+  const totals = {}, corrects = {};
+  pool.forEach(q => { totals[q.s] = (totals[q.s]||0)+1; });
+  pool.forEach(q => { if (!wrongList.includes(q)) corrects[q.s] = (corrects[q.s]||0)+1; });
+  const wrap = $('sections'); wrap.innerHTML = '';
+  Object.keys(totals).forEach(name => {
+    const t = totals[name], c = corrects[name]||0, p = Math.round(c/t*100);
+    const row = document.createElement('div'); row.className = 'sec-row';
+    row.innerHTML = '<div class="sec-name"><span>' + name + '</span><b>' + c + ' / ' + t + '</b></div>' +
+      '<div class="sec-bar-wrap"><div class="sec-bar" style="width:' + p + '%"></div></div>';
+    wrap.appendChild(row);
+  });
+  if (wrongList.length) {
+    $('review-wrap').classList.remove('hidden');
+    const list = $('review-list'); list.innerHTML = '';
+    wrongList.forEach(q => {
+      const d = document.createElement('div'); d.className = 'review-item';
+      d.innerHTML = '<b>' + q.q + '</b><br><span class="ra">Correct answer: ' + q.c[q.a] + '</span>';
+      list.appendChild(d);
+    });
+  } else {
+    $('review-wrap').classList.add('hidden');
+  }
+}
+
+$('retry-btn').onclick = () => {
+  pool = wrongList.slice(); wrongList = []; idx = 0; score = 0;
+  $('result-screen').classList.add('hidden');
+  $('quiz-screen').classList.remove('hidden');
+  showQuestion();
+};
+</script>
+</body>
+</html>
