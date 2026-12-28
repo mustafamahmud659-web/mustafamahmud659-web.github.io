@@ -1,7 +1,19 @@
-// offline copy of Cyber Base: newest version first, saved copy without internet
-const V='cyberbase-v5',CORE=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png','../sync/config.js','../sync/sync.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('cyberbase-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;const own=u.href.startsWith(self.registration.scope)||(u.origin===location.origin&&u.pathname.includes('/sync/')),font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(!own&&!font)return;
- const net=()=>fetch(e.request).then(r=>{if(r.ok||r.type==='opaque'){const c=r.clone();caches.open(V).then(k=>k.put(e.request,c))}return r}),old=()=>caches.match(e.request,{ignoreSearch:true});
- if(font)e.respondWith(old().then(r=>r||net()));else e.respondWith(Promise.race([net(),new Promise((_,j)=>setTimeout(j,4000))]).catch(()=>old().then(r=>r||(u.pathname.includes('/sync/')?Response.error():caches.open(V).then(c=>c.match('index.html'))))))});
+// Cyber Base retired as a separate app on 2026-12-28: the full 62-lesson
+// cybersecurity course now lives at /cyber/ in its place.
+// This worker exists only to clean up after the old app: it deletes every
+// old cache and unregisters itself, so no device keeps serving the old
+// Cyber Base from cache. It never intercepts fetches.
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (e) {
+  e.waitUntil((async function () {
+    try {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    } catch (err) {}
+    try { await self.registration.unregister(); } catch (err) {}
+    try {
+      var cs = await self.clients.matchAll({ type: 'window' });
+      cs.forEach(function (c) { if (c.url) c.navigate(c.url); });
+    } catch (err) {}
+  })());
+});
