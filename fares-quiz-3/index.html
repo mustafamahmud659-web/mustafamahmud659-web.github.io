@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fares — The 3 Texts Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F3EEE3; color: #2B2118;
+         min-height: 100vh; display: flex; justify-content: center; padding: 18px 12px 40px; }
+  .card { background: #FFFDF8; width: 100%; max-width: 640px; border: 1.5px solid #D9C29A;
+          border-radius: 16px; padding: 26px 22px; box-shadow: 0 4px 18px rgba(126,43,29,.08); height: fit-content; }
+  h1 { color: #7E2B1D; font-size: 27px; text-align: center; margin-bottom: 4px; }
+  .sub { text-align: center; color: #8A6D3B; font-size: 15px; margin-bottom: 18px; }
+  .rules { background: #FCF7EE; border: 1px solid #E4D5B5; border-radius: 10px; padding: 14px 16px;
+           font-size: 16px; line-height: 1.7; margin-bottom: 18px; }
+  .pick { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid #D9C29A;
+          border-radius: 14px; padding: 18px 16px; margin-bottom: 13px; cursor: pointer;
+          transition: transform .12s, border-color .15s, background .15s; }
+  .pick:active { transform: scale(.98); }
+  .pick:hover { border-color: #7E2B1D; background: #FDF6EC; }
+  .pick .t { font-size: 21px; font-weight: bold; color: #7E2B1D; display: block; margin-bottom: 3px; }
+  .pick .d { font-size: 15px; color: #8A6D3B; }
+  .btn { display: block; width: 100%; background: #7E2B1D; color: #FFF6E8; border: none; cursor: pointer;
+         font-size: 19px; font-weight: bold; padding: 15px; border-radius: 12px; transition: transform .08s, opacity .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.ghost { background: #fff; color: #7E2B1D; border: 2px solid #7E2B1D; margin-top: 11px; }
+  .progress-wrap { background: #EDE4CF; border-radius: 8px; height: 12px; overflow: hidden; margin-bottom: 8px; }
+  .progress-bar { background: #B98A2F; height: 100%; width: 0%; transition: width .35s ease; }
+  .qcount { font-size: 14px; color: #8A6D3B; margin-bottom: 4px; }
+  .qsec { font-size: 13px; color: #B98A2F; font-weight: bold; letter-spacing: .4px; margin-bottom: 10px; }
+  .qtext { font-size: 21px; font-weight: bold; line-height: 1.45; margin-bottom: 18px; }
+  .choice { display: block; width: 100%; text-align: left; background: #fff; border: 1.8px solid #D9C29A;
+            border-radius: 12px; padding: 15px 16px; font-size: 18px; line-height: 1.4; margin-bottom: 11px;
+            cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
+  .choice:active { transform: scale(.98); }
+  .choice.correct { border-color: #1E6B2E; background: #E4F3E2; font-weight: bold; }
+  .choice.wrong { border-color: #8E2323; background: #FBE4E4; font-weight: bold; }
+  .choice:disabled { cursor: default; opacity: .92; }
+  .feedback { border-radius: 10px; padding: 13px 15px; font-size: 16px; line-height: 1.6; margin: 4px 0 16px; display: none; }
+  .feedback.good { background: #E4F3E2; color: #1E6B2E; display: block; }
+  .feedback.bad { background: #FDF3D0; color: #7A5A14; display: block; }
+  .feedback .ar { display: block; margin-top: 4px; direction: rtl; text-align: right; font-size: 15px; }
+  .score-big { text-align: center; font-size: 58px; font-weight: bold; color: #7E2B1D; margin: 8px 0 0; }
+  .score-pct { text-align: center; font-size: 24px; color: #B98A2F; font-weight: bold; margin-bottom: 10px; }
+  .verdict { text-align: center; font-size: 20px; font-weight: bold; padding: 13px; border-radius: 10px; margin-bottom: 18px; }
+  .v-good { background: #E4F3E2; color: #1E6B2E; }
+  .v-mid  { background: #FDF3D0; color: #8A6D3B; }
+  .v-low  { background: #FBE4E4; color: #8E2323; }
+  .wrong-item { background: #FCF7EE; border: 1px solid #E4D5B5; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 16px; line-height: 1.55; }
+  .wrong-item .a { color: #1E6B2E; font-weight: bold; }
+  .hidden { display: none; }
+  h3.sec-title { color: #7E2B1D; font-size: 19px; margin: 16px 0 10px; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- CHOOSE -->
+  <div id="choose-screen">
+    <h1>The 3 Texts</h1>
+    <div class="sub">Easy Quiz — Fares Ahmad, Grade 10</div>
+    <div class="rules">
+      📖 Choose <b>one text</b> to start.<br>
+      • <b>10 easy questions</b> for each text.<br>
+      • You see the correct answer right away, with a simple explanation.<br>
+      • At the end, you can retry only the questions you missed.
+    </div>
+    <button class="pick" onclick="startQuiz(0)">
+      <span class="t">1. Gettysburg Address</span>
+      <span class="d">Abraham Lincoln — 1863 • The famous short speech</span>
+    </button>
+    <button class="pick" onclick="startQuiz(1)">
+      <span class="t">2. A Plea for Global Education</span>
+      <span class="d">Rigoberta Menchú Tum — 1993 • Education for the whole world</span>
+    </button>
+    <button class="pick" onclick="startQuiz(2)">
+      <span class="t">3. Methods of Motivation</span>
+      <span class="d">StudySync — 2018 • Inside motivation vs. rewards</span>
+    </button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="hidden">
+    <div class="qcount" id="qcount"></div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="qsec" id="qsec"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn hidden" id="next-btn" onclick="nextQuestion()">Next ➜</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="hidden">
+    <h1 id="result-title">Your Result</h1>
+    <div class="score-big" id="score-big"></div>
+    <div class="score-pct" id="score-pct"></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="wrong-list"></div>
+    <button class="btn hidden" id="retry-btn" onclick="retryWrong()">Retry the wrong ones ↻</button>
+    <button class="btn ghost" onclick="backToChoose()">Choose another text</button>
+  </div>
+
+</div>
+
+<script>
+const TEXTS = [
+{
+  name: "Gettysburg Address",
+  qs: [
+    { q: "Who gave the Gettysburg Address?",
+      c: ["George Washington", "Abraham Lincoln", "Rigoberta Menchú", "B. F. Skinner"], a: 1,
+      e: "Abraham Lincoln, the 16th president of the USA, gave this speech.",
+      ar: "أبراهام لينكولن، الرئيس السادس عشر لأمريكا، هو من ألقى هذا الخطاب." },
+    { q: "When did Lincoln give this speech?",
+      c: ["In 1993", "In 2018", "In 1863", "In 1776"], a: 2,
+      e: "1863 — during the American Civil War.",
+      ar: "سنة 1863، أثناء الحرب الأهلية الأمريكية." },
+    { q: "“Four score and seven years ago” means how many years ago?",
+      c: ["87 years", "47 years", "20 years", "100 years"], a: 0,
+      e: "A score = 20. Four score and seven = 4 × 20 + 7 = 87.",
+      ar: "كل score تساوي 20، إذن 4×20 + 7 = 87 سنة." },
+    { q: "Where did Lincoln give the speech?",
+      c: ["At a school", "At a hospital", "At a market", "On a battlefield"], a: 3,
+      e: "On a great battlefield at Gettysburg, where many soldiers died.",
+      ar: "في أرض معركة غيتيسبيرغ، حيث مات جنود كثيرون." },
+    { q: "The new nation was built on the idea that all men are created…",
+      c: ["Rich", "Equal", "Strong", "Famous"], a: 1,
+      e: "“All men are created equal” — this is the main idea of the nation.",
+      ar: "«كل الناس خُلقوا متساوين» — هذه هي فكرة الدولة الأساسية." },
+    { q: "Lincoln came to dedicate part of the field as a…",
+      c: ["Cemetery for the dead soldiers", "Park for children", "New school", "New city"], a: 0,
+      e: "A final resting place for the soldiers who died there.",
+      ar: "مكان راحة أخير للجنود الذين ماتوا هناك — أي مقبرة." },
+    { q: "Who made the ground holy (consecrated it)?",
+      c: ["The president", "The world", "The brave soldiers who fought there", "The teachers"], a: 2,
+      e: "The brave men who fought there made it holy — more than any words can.",
+      ar: "الجنود الشجعان الذين قاتلوا هناك هم من قدّسوا الأرض، أكثر من أي كلام." },
+    { q: "“Died in vain” means the soldiers died…",
+      c: ["Happily", "For nothing, with no result", "For money", "In secret"], a: 1,
+      e: "In vain = for nothing. Lincoln says this must NOT happen.",
+      ar: "«عبثًا» يعني: من دون فائدة أو نتيجة. ولينكولن يقول إن هذا يجب ألا يحدث." },
+    { q: "What must the living people do?",
+      c: ["Forget the war", "Leave the country", "Sell the land", "Finish the soldiers' unfinished work"], a: 3,
+      e: "The living must dedicate themselves to the unfinished work of the soldiers.",
+      ar: "على الأحياء أن يكملوا العمل الذي لم يكمله الجنود." },
+    { q: "“Government of the people, by the people, for the people” shall not…",
+      c: ["Perish from the earth", "Sleep", "Change its name", "Move away"], a: 0,
+      e: "Perish = die / disappear. Lincoln says it shall NOT perish.",
+      ar: "Perish تعني يزول أو يختفي. لينكولن يقول إن حكم الشعب لن يزول من الأرض." }
+  ]
+},
+{
+  name: "A Plea for Global Education",
+  qs: [
+    { q: "Who is Rigoberta Menchú Tum?",
+      c: ["A president of the USA", "A Nobel Peace Prize winner from Guatemala", "A teacher in New York", "A soldier in the army"], a: 1,
+      e: "She is an indigenous activist from Guatemala. She won the Nobel Peace Prize in 1992.",
+      ar: "هي ناشطة من السكان الأصليين في غواتيمالا، وفازت بجائزة نوبل للسلام سنة 1992." },
+    { q: "Where was Menchú born?",
+      c: ["Guatemala", "Egypt", "The USA", "Spain"], a: 0,
+      e: "She was born in Guatemala, in a poor indigenous family.",
+      ar: "وُلدت في غواتيمالا، في أسرة فقيرة من السكان الأصليين." },
+    { q: "What happened to Menchú's family?",
+      c: ["They moved to a big city", "They became rich", "They were killed by the army", "They travelled to Europe"], a: 2,
+      e: "Her family were all killed by the Guatemalan army during the civil war.",
+      ar: "قُتلت أسرتها كلها على يد الجيش أثناء الحرب الأهلية." },
+    { q: "What does Menchú ask the whole world to focus on?",
+      c: ["Money", "Business", "War", "Global education"], a: 3,
+      e: "Education on a global scale — for all countries and all people.",
+      ar: "التعليم على مستوى عالمي — لكل الدول وكل الناس." },
+    { q: "Do indigenous peoples need “protection”?",
+      c: ["No — they need to live freely and keep their own culture", "Yes — they need a big army", "Yes — they must leave their land", "Yes — they must forget their history"], a: 0,
+      e: "She says they do not need protection. They need to be allowed to live and develop their culture.",
+      ar: "تقول إنهم لا يحتاجون حماية، بل يحتاجون أن يعيشوا بحرية ويطوّروا ثقافتهم." },
+    { q: "“No people can flourish who do not know their own…”",
+      c: ["Money", "Past (history)", "Cars", "Phones"], a: 1,
+      e: "A people must know its past. The past is the foundation of the future.",
+      ar: "لا يزدهر شعب لا يعرف ماضيه وتاريخه، فالماضي أساس المستقبل." },
+    { q: "In Guatemala, about how many people became refugees?",
+      c: ["About 100", "About 1,000", "About 10,000", "Over 200,000"], a: 3,
+      e: "Over 200,000 refugees — and about a million people were displaced.",
+      ar: "أكثر من 200 ألف لاجئ، وحوالي مليون شخص تشرّدوا داخل البلد." },
+    { q: "Most of the people who suffered in Guatemala were…",
+      c: ["Tourists", "Soldiers from Spain", "Indigenous people", "Businessmen"], a: 2,
+      e: "About 90% of the victims were indigenous people.",
+      ar: "حوالي 90٪ من الضحايا كانوا من السكان الأصليين." },
+    { q: "What did the world do about the human rights abuses in Guatemala?",
+      c: ["It closed its eyes (ignored them)", "It stopped the war at once", "It built schools there", "It listened carefully"], a: 0,
+      e: "The world turned a blind eye — it ignored the problem.",
+      ar: "العالم أغمض عينيه — أي تجاهل المشكلة ولم يتحرك." },
+    { q: "Menchú believes peace is possible if the world…",
+      c: ["Makes more money", "Listens, respects human rights, and works together", "Builds bigger armies", "Forgets the past"], a: 1,
+      e: "Peace needs listening, human rights, and working together.",
+      ar: "السلام ممكن إذا سمع العالم واحترم حقوق الإنسان وعمل الجميع معًا." }
+  ]
+},
+{
+  name: "Methods of Motivation",
+  qs: [
+    { q: "Intrinsic motivation comes from…",
+      c: ["Money", "Punishment", "Inside you — you love the thing itself", "Other people"], a: 2,
+      e: "Intrinsic = inside. You do it because you enjoy it or feel proud.",
+      ar: "الدافع الداخلي يأتي من داخلك: تفعل الشيء لأنك تحبه وتستمتع به." },
+    { q: "Extrinsic motivation means you do something…",
+      c: ["Only for joy", "To get a reward, or to avoid punishment", "For no reason", "While you sleep"], a: 1,
+      e: "Extrinsic = outside. Money, prizes, praise — or fear of punishment.",
+      ar: "الدافع الخارجي: تفعل الشيء لتحصل على مكافأة أو لتتجنب العقاب." },
+    { q: "The POINT essay says the best motivation is…",
+      c: ["Rewards", "Money", "Prizes", "Intrinsic motivation"], a: 3,
+      e: "Point: “A Job Well Done Is Its Own Reward” — intrinsic motivation is best.",
+      ar: "مقال Point يقول إن الدافع الداخلي هو الأفضل." },
+    { q: "The COUNTERPOINT essay says rewards are…",
+      c: ["Powerful and they work well", "Always bad", "Completely useless", "Only for children"], a: 0,
+      e: "Counterpoint: “Positive Reinforcement Is Powerful” — rewards work.",
+      ar: "مقال Counterpoint يقول إن المكافآت قوية وتنفع فعلًا." },
+    { q: "The Point essay warns: too many rewards can…",
+      c: ["Make everyone happy", "Make learning always faster", "Kill creativity and the desire to learn", "Do nothing at all"], a: 2,
+      e: "Too many rewards can lessen intrinsic motivation and stifle creativity.",
+      ar: "المكافآت الكثيرة قد تقتل الإبداع والرغبة في التعلم." },
+    { q: "Which one is an example of INTRINSIC motivation?",
+      c: ["Studying only to get money", "Learning Italian phrases for the joy of learning", "Working only to win a prize", "Doing homework only to avoid punishment"], a: 1,
+      e: "Learning Italian to explore Rome — the joy of learning is the reward.",
+      ar: "تعلم عبارات إيطالية لمتعة التعلم نفسها — هذا دافع داخلي." },
+    { q: "Praise from a teacher…",
+      c: ["Improves behaviour and achievement — and costs nothing", "Costs a lot of money", "Makes students worse", "Is never allowed"], a: 0,
+      e: "The Counterpoint says praise is free and it works.",
+      ar: "مدح المعلم يحسّن السلوك والإنجاز — ولا يكلف شيئًا." },
+    { q: "Skinner's idea: behaviour that is rewarded…",
+      c: ["Stops", "Is forgotten", "Disappears", "Repeats"], a: 3,
+      e: "Rewarded behaviour repeats — this is operant conditioning.",
+      ar: "فكرة سكينر: السلوك الذي يُكافَأ يتكرر." },
+    { q: "Good companies give workers…",
+      c: ["Only money for every small job", "Choice, freedom, and chances to learn", "No freedom at all", "More punishment"], a: 1,
+      e: "Flexible schedules, autonomy, learning chances, and a feeling of progress.",
+      ar: "الشركات الجيدة تعطي العمال حرية اختيار وفرصًا للتعلم وشعورًا بالتقدم." },
+    { q: "To use rewards “in a judicious way” means to use them…",
+      c: ["Randomly", "Never", "Wisely", "Every minute"], a: 2,
+      e: "Judicious = wise. Wise rewards make people happier and more productive.",
+      ar: "Judicious تعني بحكمة. المكافآت المستخدمة بحكمة تجعل الناس أسعد وأكثر إنتاجًا." }
+  ]
+}
+];
+
+let current = null;   // array of question objects in play
+let idx = 0, score = 0, wrong = [], answered = false, textName = "";
+
+function show(id) {
+  ["choose-screen","quiz-screen","result-screen"].forEach(s =>
+    document.getElementById(s).classList.toggle("hidden", s !== id));
+}
+function startQuiz(t) {
+  textName = TEXTS[t].name;
+  current = TEXTS[t].qs.slice();
+  beginRun();
+}
+function beginRun() {
+  idx = 0; score = 0; wrong = [];
+  show("quiz-screen");
+  renderQuestion();
+}
+function renderQuestion() {
+  answered = false;
+  const item = current[idx];
+  document.getElementById("qcount").textContent = "Question " + (idx + 1) + " of " + current.length;
+  document.getElementById("progress-bar").style.width = (idx / current.length * 100) + "%";
+  document.getElementById("qsec").textContent = textName.toUpperCase();
+  document.getElementById("qtext").textContent = item.q;
+  const box = document.getElementById("choices");
+  box.innerHTML = "";
+  item.c.forEach((choice, i) => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.textContent = choice;
+    b.onclick = () => answer(i, b);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById("feedback");
+  fb.className = "feedback"; fb.innerHTML = "";
+  const nb = document.getElementById("next-btn");
+  nb.classList.add("hidden");
+  nb.textContent = (idx === current.length - 1) ? "See my result ✓" : "Next ➜";
+}
+function answer(i, btn) {
+  if (answered) return;
+  answered = true;
+  const item = current[idx];
+  const buttons = document.querySelectorAll(".choice");
+  buttons.forEach(b => b.disabled = true);
+  buttons[item.a].classList.add("correct");
+  const fb = document.getElementById("feedback");
+  if (i === item.a) {
+    score++;
+    fb.className = "feedback good";
+    fb.innerHTML = "✅ <b>Correct!</b> " + item.e + '<span class="ar">' + item.ar + "</span>";
+  } else {
+    btn.classList.add("wrong");
+    wrong.push(item);
+    fb.className = "feedback bad";
+    fb.innerHTML = "❌ <b>Not quite.</b> The correct answer is: <b>" + item.c[item.a] + "</b>. " + item.e + '<span class="ar">' + item.ar + "</span>";
+  }
+  document.getElementById("next-btn").classList.remove("hidden");
+}
+function nextQuestion() {
+  idx++;
+  if (idx < current.length) renderQuestion();
+  else showResult();
+}
+function showResult() {
+  show("result-screen");
+  document.getElementById("result-title").textContent = textName;
+  document.getElementById("score-big").textContent = score + " / " + current.length;
+  const pct = Math.round(score / current.length * 100);
+  document.getElementById("score-pct").textContent = pct + "%";
+  const v = document.getElementById("verdict");
+  if (pct >= 80) { v.className = "verdict v-good"; v.textContent = "Excellent! You understood the explanation very well 🌟"; }
+  else if (pct >= 50) { v.className = "verdict v-mid"; v.textContent = "Good — you understood most of it. Retry the wrong ones 👇"; }
+  else { v.className = "verdict v-low"; v.textContent = "This text needs one more explanation. Retry the wrong ones 👇"; }
+  const list = document.getElementById("wrong-list");
+  if (wrong.length) {
+    list.innerHTML = "<h3 class='sec-title'>Questions to fix (" + wrong.length + ")</h3>" +
+      wrong.map(w => "<div class='wrong-item'>" + w.q + "<br>✅ <span class='a'>" + w.c[w.a] + "</span></div>").join("");
+    document.getElementById("retry-btn").classList.remove("hidden");
+  } else {
+    list.innerHTML = "";
+    document.getElementById("retry-btn").classList.add("hidden");
+  }
+}
+function retryWrong() {
+  current = wrong.slice();
+  beginRun();
+}
+function backToChoose() { show("choose-screen"); }
+</script>
+</body>
+</html>
