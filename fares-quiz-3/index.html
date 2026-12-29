@@ -79,6 +79,10 @@
       <span class="t">3. Methods of Motivation</span>
       <span class="d">StudySync — 2018 • Inside motivation vs. rewards</span>
     </button>
+    <button class="pick" onclick="startQuiz(3)">
+      <span class="t">4. Ethos • Pathos • Logos</span>
+      <span class="d">What are they? And how do you tell them apart?</span>
+    </button>
   </div>
 
   <!-- QUIZ -->
@@ -240,6 +244,59 @@ const TEXTS = [
       c: ["Randomly", "Never", "Wisely", "Every minute"], a: 2,
       e: "Judicious = wise. Wise rewards make people happier and more productive.",
       ar: "Judicious تعني بحكمة. المكافآت المستخدمة بحكمة تجعل الناس أسعد وأكثر إنتاجًا." }
+  ]
+},
+{
+  name: "Ethos • Pathos • Logos",
+  qs: [
+    { q: "Ethos means…",
+      c: ["Feelings and emotions", "Trust — we believe the speaker is honest and good", "A funny story", "The time of day"], a: 1,
+      e: "Ethos = trust. The speaker looks honest and good, so we believe him.",
+      ar: "الإيثوس يعني الثقة: المتكلم يبدو صادقًا وجيدًا، فنصدقه." },
+    { q: "Pathos means…",
+      c: ["Trust in the speaker", "The speaker's clothes", "Feelings and emotions", "Facts and numbers"], a: 2,
+      e: "Pathos = feelings. It makes us feel happy, sad, sorry, or angry.",
+      ar: "الباثوس يعني المشاعر: يجعلنا نشعر بالفرح أو الحزن أو التعاطف أو الغضب." },
+    { q: "Logos means…",
+      c: ["Logic — facts, numbers, and clear reasons", "Feelings", "Trust", "Music"], a: 0,
+      e: "Logos = logic. Facts and numbers make our brain say: this is true.",
+      ar: "اللوجوس يعني المنطق: الحقائق والأرقام والأسباب الواضحة." },
+    { q: "“I am a doctor. I worked in hospitals for 20 years.” — This is…",
+      c: ["Pathos", "Logos", "Only feelings", "Ethos"], a: 3,
+      e: "Ethos. His experience makes us trust him.",
+      ar: "إيثوس. خبرته تجعلنا نثق به." },
+    { q: "“Think of the poor children crying in the streets, with no food.” — This is…",
+      c: ["Logos", "Pathos", "Ethos", "Grammar"], a: 1,
+      e: "Pathos. These words make us feel sad and sorry for the children.",
+      ar: "باثوس. هذه الكلمات تجعلنا نشعر بالحزن والتعاطف مع الأطفال." },
+    { q: "“9 out of 10 students passed the test with this method.” — This is…",
+      c: ["Logos — it gives numbers and facts", "Pathos", "Ethos", "A sad story"], a: 0,
+      e: "Logos. Numbers are facts. Facts = logos.",
+      ar: "لوجوس. الأرقام حقائق، والحقائق والأرقام تعني لوجوس." },
+    { q: "Lincoln says: “We cannot dedicate — we cannot consecrate.” He does not praise himself. He is humble. — This is…",
+      c: ["Pathos", "Logos", "Ethos — he is humble and honest", "Vocabulary"], a: 2,
+      e: "Ethos. A humble, honest speaker wins our trust.",
+      ar: "إيثوس. المتكلم المتواضع والصادق يكسب ثقتنا." },
+    { q: "Lincoln speaks about “these honored dead” who gave everything for their country. We feel respect and sadness. — This is…",
+      c: ["Ethos", "Logos", "Trust only", "Pathos — feelings of respect and sadness"], a: 3,
+      e: "Pathos. The words touch our feelings, not our brain only.",
+      ar: "باثوس. الكلمات تلمس مشاعرنا: الاحترام والحزن." },
+    { q: "Menchú gives numbers: a million people displaced, over 200,000 refugees. — This is…",
+      c: ["Pathos", "Logos — facts and numbers", "Ethos", "Feelings only"], a: 1,
+      e: "Logos. She uses numbers to prove the problem is real and big.",
+      ar: "لوجوس. تستخدم الأرقام لتثبت أن المشكلة حقيقية وكبيرة." },
+    { q: "Menchú lived the war herself. Her family was killed, and she won the Nobel Peace Prize. We trust her words. — This is…",
+      c: ["Ethos — her real life makes us trust her", "Pathos", "Logos", "Grammar"], a: 0,
+      e: "Ethos. She speaks from real experience, so we believe her.",
+      ar: "إيثوس. هي تتكلم من تجربة حقيقية، لذلك نثق في كلامها." },
+    { q: "Easy trick: if the words make you FEEL something (sad, happy, angry), it is…",
+      c: ["Ethos", "Logos", "Pathos", "None of them"], a: 2,
+      e: "Feelings = Pathos. Always ask: what do I feel?",
+      ar: "المشاعر تعني باثوس. اسأل نفسك دائمًا: ما الذي أشعر به؟" },
+    { q: "Easy trick: if the words give you FACTS and NUMBERS to think about, it is…",
+      c: ["Ethos", "Logos", "Pathos", "A song"], a: 1,
+      e: "Facts and numbers = Logos. Trust = Ethos. Feelings = Pathos.",
+      ar: "الحقائق والأرقام تعني لوجوس. الثقة تعني إيثوس. المشاعر تعني باثوس." }
   ]
 }
 ];
